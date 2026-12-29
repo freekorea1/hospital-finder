@@ -42,6 +42,19 @@ for (const [bit, code] of DEPTS.entries()) {
     if (!list.length || page * 1000 >= res.body.totalCount) break;
   }
   console.log(`진료과 ${code}: ${count}곳`);
+  if (!count) {
+    // 원인 확인용 출력 (인증키는 출력하지 않음)
+    const tests = {
+      '서울+진료과': { sidoCd: '110000', dgsbjtCd: code },
+      '서울만': { sidoCd: '110000' },
+      '진료과만': { dgsbjtCd: code },
+      '조건 없음': {},
+    };
+    for (const [name, cond] of Object.entries(tests)) {
+      const r = await request(new URLSearchParams({ serviceKey: key, pageNo: 1, numOfRows: 1, _type: 'json', ...cond }));
+      console.log(`[${name}] totalCount=${r.body?.totalCount} 첫 항목=${JSON.stringify(r.body?.items)?.slice(0, 700)}`);
+    }
+  }
   if (!count) throw new Error(`진료과 ${code} 결과가 0건입니다. 코드를 확인해야 합니다.`);
 }
 await mkdir('data', { recursive: true });
