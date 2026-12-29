@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b7a6f">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>주변 병원</title>
+<style>
+:root{color-scheme:light dark;--bg:#f4f6f6;--card:#fff;--fg:#14201f;--sub:#5b6b69;--ac:#0b7a6f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1615;--card:#1b2423;--fg:#e8efee;--sub:#9db0ad;--ac:#35b5a7}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+header,main{max-width:560px;margin:auto;padding:12px}
+h1{font-size:20px;margin:0}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.top{justify-content:space-between}
+button,select,.btn{font:inherit;border:1px solid var(--ac);background:var(--card);color:var(--fg);border-radius:8px;padding:8px 12px;text-decoration:none}
+#tabs button.on{background:var(--ac);color:#fff}
+#tabs{margin:12px 0 4px}
+.card{background:var(--card);border-radius:12px;padding:14px;margin:10px 0}
+.card.first{border:2px solid var(--ac)}
+small,.sub{color:var(--sub)}
+.sos{background:#c62828;border-color:#c62828;color:#fff}
+</style></head><body>
+<header>
+<div class="row top"><h1 id="title"></h1>
+<div class="row"><a class="btn sos" href="tel:119">119</a>
+<select id="lang" aria-label="language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option></select></div></div>
+<div class="row" id="tabs"></div><small id="hint"></small>
+</header>
+<main><div id="status" class="sub"></div><div class="row" id="places"></div><div id="list"></div><p><small id="note"></small></p></main>
+<script>
+const T={
+ko:{title:'주변 병원',load:'위치를 확인하고 있어요…',deny:'위치를 사용할 수 없어요. 기준 위치를 골라 주세요.',fail:'병원 데이터를 불러오지 못했어요.',none:'1km 안에 없어 가장 가까운 곳을 보여드려요.',far:'현재 서울 지역만 지원합니다.',call:'전화',map:'길찾기',near:'가장 가까움',note:'방문 전에 진료 여부를 전화로 확인하세요. 위치는 휴대폰 안에서만 사용합니다. 출처: 건강보험심사평가원',upd:'데이터 기준일',places:['서울시청','강남역','홍대입구']},
+en:{title:'Clinics Nearby',load:'Finding your location…',deny:'Location unavailable. Choose a starting point.',fail:'Could not load hospital data.',none:'Nothing within 1 km. Showing the closest one.',far:'Only Seoul is supported for now.',call:'Call',map:'Directions',near:'Closest',note:'Call ahead to check opening hours. Your location stays on your phone. Names and addresses are in Korean. Source: HIRA',upd:'Data as of',places:['City Hall','Gangnam Stn.','Hongdae']},
+ja:{title:'近くの病院',load:'現在地を確認しています…',deny:'位置情報を使えません。基準の場所を選んでください。',fail:'病院データを読み込めませんでした。',none:'1km以内にないため、一番近い病院を表示します。',far:'現在はソウルのみ対応しています。',call:'電話',map:'経路',near:'一番近い',note:'受診前に電話で診療時間を確認してください。位置情報は端末内でのみ使います。病院名と住所は韓国語です。出典：健康保険審査評価院',upd:'データ基準日',places:['ソウル市庁','江南駅','弘大入口']}};
+const D=[
+['내과','Internal','内科','감기·배탈·열','cold, stomach, fever','かぜ・腹痛・発熱'],
+['치과','Dental','歯科','치아·잇몸','teeth, gums','歯・歯ぐき'],
+['이비인후과','ENT','耳鼻咽喉科','귀·코·목','ear, nose, throat','耳・鼻・のど'],
+['정형외과','Orthopedics','整形外科','뼈·관절·허리','bones, joints, back','骨・関節・腰'],
+['피부과','Dermatology','皮膚科','피부·두드러기','skin, rash','皮膚・じんましん'],
+['안과','Eye','眼科','눈','eyes','目'],
+['소아청소년과','Pediatrics','小児科','어린이','children','子ども'],
+['산부인과','OB/GYN','産婦人科','임신·여성 건강','pregnancy, women’s health','妊娠・女性の健康']];
+const P=[[37.5665,126.978],[37.4979,127.0276],[37.5572,126.9245]];
+const $=id=>document.getElementById(id);
+const pref=(navigator.language||'ko').slice(0,2);
+let lang=T[pref]?pref:'en';
+try{lang=localStorage.getItem('lang')||lang}catch{}
+let dept=0,pos=null,data=null,state='load';
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function dist(a,b,c,d){const r=x=>x*Math.PI/180;const h=Math.sin(r(c-a)/2)**2+Math.cos(r(a))*Math.cos(r(c))*Math.sin(r(d-b)/2)**2;return 12742000*Math.asin(Math.sqrt(h))}
+function render(){
+const t=T[lang],i={ko:0,en:1,ja:2}[lang];
+document.documentElement.lang=lang;document.title=t.title;$('lang').value=lang;
+$('title').textContent=t.title;$('note').textContent=t.note+(data?' · '+t.upd+' '+data.updated:'');
+$('tabs').replaceChildren(...D.map((d,n)=>{const b=el('button',d[i],n===dept?'on':'');b.onclick=()=>{dept=n;render()};return b}));
+$('hint').textContent=D[dept][3+i];
+$('places').replaceChildren();$('list').replaceChildren();
+if(state==='fail'){$('status').textContent=t.fail;return}
+if(state==='deny')$('places').replaceChildren(...t.places.map((name,n)=>{const b=el('button',name);b.onclick=()=>{pos=P[n];render()};return b}));
+if(!pos||!data){$('status').textContent=state==='deny'?t.deny:t.load;return}
+const all=data.items.filter(h=>h[5]&(1<<dept)).map(h=>({h,m:dist(pos[0],pos[1],h[1],h[2])})).sort((a,b)=>a.m-b.m);
+if(!all.length||all[0].m>5000){$('status').textContent=t.far;return}
+let shown=all.filter(x=>x.m<=1000).slice(0,50);
+$('status').textContent=shown.length?'':t.none;
+if(!shown.length)shown=all.slice(0,1);
+$('list').replaceChildren(...shown.map(({h:[name,lat,lng,addr,tel],m},n)=>{
+const c=el('div','',n?'card':'card first');
+if(!n)c.append(el('small',t.near));
+c.append(el('div',name),el('div',(m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km')+' · '+addr,'sub'));
+const row=el('div','','row');
+if(tel){const a=el('a',t.call,'btn');a.href='tel:'+tel;row.append(a)}
+const g=el('a',t.map,'btn');g.target='_blank';g.rel='noopener';
+g.href=lang==='ko'?'https://map.kakao.com/link/to/'+encodeURIComponent(name.replace(/,/g,' '))+','+lat+','+lng:'https://www.google.com/maps/search/?api=1&query='+lat+','+lng;
+row.append(g);c.append(row);return c}));
+}
+$('lang').onchange=e=>{lang=e.target.value;try{localStorage.setItem('lang',lang)}catch{}render()};
+fetch('data/hospitals.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{data=j;render()}).catch(()=>{state='fail';render()});
+const deny=()=>{state='deny';render()};
+if(navigator.geolocation)navigator.geolocation.getCurrentPosition(p=>{pos=[p.coords.latitude,p.coords.longitude];render()},deny,{enableHighAccuracy:true,timeout:10000});else deny();
+render();
+</script></body></html>
