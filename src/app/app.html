@@ -35,7 +35,9 @@
   @if (!query().trim()) {
   <div class="row" id="tabs">
     @for (d of depts; track d[0]) {
-      <button type="button" [class.on]="$index === dept()" (click)="select($index)">{{ d[li()] }}</button>
+      <button type="button" [class.on]="$index === dept()" (click)="select($index)">
+        <span class="tile"><span class="ic i-{{ $index }}" aria-hidden="true"></span></span>{{ d[li()] }}
+      </button>
     }
   </div>
   <small id="hint">{{ depts[dept()][4 + li()] }}</small>
@@ -53,8 +55,8 @@
       <div class="sub addr">{{ h.addr }}</div>
       @if (h.tel) { <a class="tel" [href]="telHref(h.tel)">{{ h.tel }}</a> }
       <div class="row acts">
-        @if (h.tel) { <a class="btn call" [href]="telHref(h.tel)">{{ t().call }}</a> }
-        <a class="btn" target="_blank" rel="noopener" [href]="mapHref(h)">{{ t().map }}</a>
+        @if (h.tel) { <a class="btn call" [href]="telHref(h.tel)"><span class="ic i-call" aria-hidden="true"></span>{{ t().call }}</a> }
+        <a class="btn" target="_blank" rel="noopener" [href]="mapHref(h)"><span class="ic i-map" aria-hidden="true"></span>{{ t().map }}</a>
       </div>
     </div>
   }
