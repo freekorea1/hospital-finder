@@ -1,5 +1,8 @@
 <header>
-  <h1><img src="icon.svg" alt="" width="32" height="32">{{ t().title }}</h1>
+<div class="bar1"><h1><img src="icon.svg" alt="" width="32" height="32">{{ t().title }}</h1>
+    <button type="button" [class.on]="favOnly()" [attr.aria-pressed]="favOnly()" [attr.aria-label]="x().fav" (click)="favOnly.set(!favOnly())">★ {{ favs().length }}</button>
+    <button type="button" class="talk" (click)="card.set(true)">{{ x().card }}</button>
+  </div>
   <div class="row top">
       <a class="btn sos" href="tel:119">119</a>
       <button type="button" class="region" aria-haspopup="dialog" (click)="picking.set(true)">
@@ -37,6 +40,7 @@
         @if (h.m !== null) { <div class="dist">{{ format(h.m) }}</div> }
       </div>
       <div class="subjects">
+        <button type="button" class="star" [class.on]="favs().includes(h.key)" [attr.aria-pressed]="favs().includes(h.key)" [attr.aria-label]="x().fav" (click)="toggleFav(h.key)">★</button>
         @for (i of h.subjects; track i) {
           <span class="chip" [class.on]="i === h.icon"><span class="ic i-{{ i }}" aria-hidden="true"></span>{{ depts[i][li()] }}</span>
         }
@@ -46,6 +50,7 @@
       <div class="row acts">
         @if (h.tel) { <a class="btn call" [href]="telHref(h.tel)"><span class="ic i-call" aria-hidden="true"></span>{{ t().call }}</a> }
         <a class="btn" target="_blank" rel="noopener" [href]="mapHref(h)"><span class="ic i-map" aria-hidden="true"></span>{{ t().map }}</a>
+        <button type="button" class="btn" (click)="share(h)">{{ x().share }}</button>
       </div>
     </div>
   }
@@ -74,5 +79,26 @@
         </div>
       </div>
     </div>
+  </div>
+}
+@if (toast()) { <div class="toast" role="status">{{ toast() }}</div> }
+@if (card()) {
+  <div class="talkview" role="dialog" aria-modal="true" [attr.aria-label]="x().card">
+    <div class="say" lang="ko" aria-live="polite">
+      @if (since() >= 0) { <div>{{ sinces[since()][0] }}</div> }
+      @for (i of chosen(); track i) { <div>{{ symptoms[i][0] }}</div> } @empty { <div class="sub">증상을 선택해 주세요</div> }
+    </div>
+    <p class="sub">{{ x().guide }}</p>
+    <div class="picks">
+      @for (s of symptoms; track $index) {
+        <button type="button" [class.on]="chosen().includes($index)" (click)="toggleSymptom($index)">{{ s[li()] }}</button>
+      }
+    </div>
+    <div class="picks">
+      @for (s of sinces; track $index) {
+        <button type="button" [class.on]="since() === $index" (click)="since.set(since() === $index ? -1 : $index)">{{ s[li()] }}</button>
+      }
+    </div>
+    <button type="button" class="done" (click)="card.set(false)">{{ x().close }}</button>
   </div>
 }

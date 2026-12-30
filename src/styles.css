@@ -97,3 +97,16 @@ h1 img{flex:none}
 /* 119·지역·언어: 모바일 기본 모양을 끄고 높이를 통일 */
 .top>*{height:44px;min-height:44px;max-height:44px;margin:0;line-height:1;font-size:15px}
 .top select{-webkit-appearance:none;appearance:none;border-radius:12px;padding:0 30px 0 14px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a919c' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center/14px}
+.bar1{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.bar1 h1{flex:1;margin:0;font-size:19px}
+.bar1 button{flex:none;min-height:36px;height:36px;padding:0 10px;font-size:13px}
+.bar1 button.on,.picks button.on{background:var(--ac);color:var(--on)}
+.subjects .star{min-height:32px;height:32px;width:40px;padding:0;font-size:18px;color:#c3c8d0}
+.subjects .star.on{color:#f5a623}
+.acts .btn{padding:0 8px}
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:20;background:var(--fg);color:var(--bg);padding:10px 18px;border-radius:24px}
+.talkview{position:fixed;inset:0;z-index:15;background:var(--bg);overflow-y:auto;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px)}
+.say{background:var(--card);border:2px solid var(--ac);border-radius:20px;padding:20px;font-size:30px;font-weight:800;line-height:1.45;min-height:140px}
+.say .sub{font-size:18px;font-weight:500}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.done{width:100%;margin-top:8px}

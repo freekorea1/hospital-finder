@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 import { D, Hospital, Lang, SIDO, T } from './data';
+import { SINCE, SYMPTOMS, X } from './extra';
 import { SGG } from './districts';
 
 function distance(a: number, b: number, c: number, d: number) {
@@ -13,6 +14,10 @@ const NAMES = [/내과/, /치과/, /이비인후/, /정형외과/, /피부/, /�
 function iconOf(name: string, bits: number) {
   const byName = NAMES.findIndex((re, i) => re.test(name) && bits & (1 << i));
   return byName >= 0 ? byName : Math.max(0, NAMES.findIndex((_, i) => bits & (1 << i)));
+}
+
+function loadFavs(): string[] {
+  try { return JSON.parse(localStorage.getItem('favs') ?? '[]'); } catch { return []; }
 }
 
 function initialLang(): Lang {
@@ -35,6 +40,34 @@ export class App {
   readonly sido = signal('');
   readonly sgg = signal('');
   readonly picking = signal(false);
+  readonly favs = signal<string[]>(loadFavs());
+  readonly favOnly = signal(false);
+  readonly card = signal(false);
+  readonly chosen = signal<number[]>([]);
+  readonly since = signal(-1);
+  readonly toast = signal('');
+  readonly symptoms = SYMPTOMS;
+  readonly sinces = SINCE;
+  readonly x = computed(() => X[this.lang()]);
+
+  toggleFav(key: string) {
+    this.favs.update((f) => (f.includes(key) ? f.filter((k) => k !== key) : [...f, key]));
+    try { localStorage.setItem('favs', JSON.stringify(this.favs())); } catch {}
+  }
+
+  toggleSymptom(i: number) {
+    this.chosen.update((c) => (c.includes(i) ? c.filter((n) => n !== i) : [...c, i]));
+  }
+
+  async share(h: { name: string; addr: string; tel: string; lat: number; lng: number }) {
+    const text = [h.name, h.addr, h.tel, this.mapHref(h)].filter(Boolean).join('\n');
+    try {
+      if (navigator.share) return await navigator.share({ title: h.name, text });
+      await navigator.clipboard.writeText(text);
+      this.toast.set(this.x().copied);
+      setTimeout(() => this.toast.set(''), 2000);
+    } catch {}
+  }
   readonly pos = signal<[number, number] | null>(null);
   readonly denied = signal(false);
   readonly failed = signal(false);
@@ -74,21 +107,26 @@ export class App {
 
   private readonly sorted = computed(() => {
     const words = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
-    const searching = words.length > 0;
-    const { point, mine } = this.origin();
-    if (!this.data() || (!point && !searching)) return null;
+    const fav = this.favOnly();
+    const searching = !fav && words.length > 0;
+    const { point, mine } = fav ? { point: this.pos(), mine: true } : this.origin();
+    if (!this.data() || (!point && !searching && !fav)) return null;
     const bit = 1 << this.dept();
-    return this.area()
-      .filter((h) => searching
+    const saved = new Set(this.favs());
+    return (fav ? this.data()!.items : this.area())
+      .filter((h) => fav
+        ? saved.has(`${h[0]}|${h[3]}`)
+        : searching
         ? words.every((w) => `${h[0]} ${h[3]}`.toLowerCase().includes(w))
         : h[5] & bit)
       .map((h) => {
         const d = point ? distance(point[0], point[1], h[1], h[2]) : 0;
         return {
           name: h[0], lat: h[1], lng: h[2], addr: h[3], tel: h[4],
-          icon: searching ? iconOf(h[0], h[5]) : this.dept(),
+          key: `${h[0]}|${h[3]}`,
+          icon: searching || fav ? iconOf(h[0], h[5]) : this.dept(),
           subjects: D.map((_, i) => i).filter((i) => h[5] & (1 << i)),
-          specialist: !searching && (h[6] & bit) !== 0,
+          specialist: !searching && !fav && (h[6] & bit) !== 0,
           d,
           m: point && mine ? d : null,
         };
@@ -96,7 +134,7 @@ export class App {
       .sort((a, b) => a.d - b.d);
   });
 
-  private readonly browsing = computed(() => !!this.sido() || !!this.query().trim());
+  private readonly browsing = computed(() => this.favOnly() || !!this.sido() || !!this.query().trim());
 
   readonly far = computed(() => {
     const all = this.sorted();
@@ -116,7 +154,8 @@ export class App {
     if (this.failed()) return t.fail;
     if (!this.sorted()) return this.denied() && this.data() ? t.deny : t.load;
     if (this.far()) return t.far;
-    if (!this.shown().length) return t.empty;
+    if (!this.shown().length) return this.favOnly() ? this.x().nofav : t.empty;
+    if (this.favOnly()) return '';
     if (this.browsing()) return this.origin().mine ? '' : t.center;
     return this.shown()[0].d > 1000 ? t.none : '';
   });
