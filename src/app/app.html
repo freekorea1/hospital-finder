@@ -13,6 +13,7 @@
     <button type="button" class="region" aria-haspopup="dialog" (click)="picking.set(true); favOnly.set(false)">
       <span class="ic i-pin" aria-hidden="true"></span><span>{{ regionLabel() }}</span>
     </button>
+    <button type="button" class="locate" [attr.aria-label]="x().refresh" [title]="x().refresh" (click)="refresh(); list.scrollTop = 0">◎</button>
     <input type="search" enterkeyhint="search" [placeholder]="t().search" [attr.aria-label]="t().search"
       [value]="query()" (input)="query.set($any($event.target).value); favOnly.set(false)" />
     @if (query()) { <button type="button" [attr.aria-label]="t().clear" (click)="query.set('')">✕</button> }
@@ -87,23 +88,47 @@
 @if (toast()) { <div class="toast" role="status">{{ toast() }}</div> }
 @if (card()) {
   <div class="talkview" role="dialog" aria-modal="true" [attr.aria-label]="x().card">
+    <div class="talkbar">
+      <b>{{ x().card }}</b>
+      <select class="lang" aria-label="language" (change)="setLang($any($event.target).value)">
+        <option value="ko" [selected]="lang() === 'ko'">한국어</option>
+        <option value="en" [selected]="lang() === 'en'">English</option>
+        <option value="ja" [selected]="lang() === 'ja'">日本語</option>
+        <option value="zh" [selected]="lang() === 'zh'">中文</option>
+      </select>
+    </div>
     <div class="say" lang="ko" aria-live="polite">
       @if (since() >= 0) { <div>{{ sinces[since()][0] }}</div> }
-      @for (i of chosen(); track i) { <div>{{ symptoms[i][0] }}</div> } @empty { <div class="sub">증상을 선택해 주세요</div> }
+      @for (i of chosen(); track i) { <div>{{ symptoms[i][1] }}</div> } @empty { <div class="sub">증상을 선택해 주세요</div> }
+      @if (level() >= 0) { <div>{{ levels[level()][0] }}</div> }
     </div>
-    <p class="sub">{{ x().guide }}</p>
-    <div class="picks">
-      @for (s of symptoms; track $index) {
-        <button type="button" [class.on]="chosen().includes($index)" (click)="toggleSymptom($index)">{{ s[li()] }}</button>
+    <p class="guide">{{ x().guide }}</p>
+    <div class="cats">
+      @for (c of cats; track $index) {
+        <button type="button" [class.on]="cat() === $index" (click)="cat.set($index); pane.scrollTop = 0">{{ c[li()] }}</button>
       }
     </div>
-    <div class="picks">
-      @for (s of sinces; track $index) {
-        <button type="button" [class.on]="since() === $index" (click)="since.set(since() === $index ? -1 : $index)">{{ s[li()] }}</button>
-      }
+    <div class="pane" #pane>
+      <div class="picks">
+        @for (s of symptoms; track $index) {
+          @if (s[0] === cat()) {
+            <button type="button" [class.on]="chosen().includes($index)" (click)="toggleSymptom($index)">{{ s[li() + 1] }}</button>
+          }
+        }
+      </div>
+      <div class="picks group">
+        @for (s of sinces; track $index) {
+          <button type="button" [class.on]="since() === $index" (click)="since.set(since() === $index ? -1 : $index)">{{ s[li()] }}</button>
+        }
+      </div>
+      <div class="picks group">
+        @for (s of levels; track $index) {
+          <button type="button" [class.on]="level() === $index" (click)="level.set(level() === $index ? -1 : $index)">{{ s[li()] }}</button>
+        }
+      </div>
     </div>
     <div class="row">
-      <button type="button" class="done" [disabled]="!chosen().length && since() < 0" (click)="resetCard()">↺ {{ x().reset }}</button>
+      <button type="button" class="done" [disabled]="!chosen().length && since() < 0 && level() < 0" (click)="resetCard()">↺ {{ x().reset }}</button>
       <button type="button" class="done" (click)="card.set(false)">{{ x().close }}</button>
     </div>
   </div>

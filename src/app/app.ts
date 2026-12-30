@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 import { D, Hospital, Lang, SIDO, T } from './data';
-import { SINCE, SYMPTOMS, X } from './extra';
+import { CATS, LEVEL, SINCE, SYMPTOMS, X } from './extra';
 import { SGG } from './districts';
 
 function distance(a: number, b: number, c: number, d: number) {
@@ -55,7 +55,33 @@ export class App {
     try { localStorage.setItem('favs', JSON.stringify(this.favs())); } catch {}
   }
 
+  readonly cats = CATS;
+  readonly levels = LEVEL;
+  readonly cat = signal(0);
+  readonly level = signal(-1);
+
+  refresh() {
+    this.setSido('');
+    this.query.set('');
+    this.favOnly.set(false);
+    navigator.geolocation?.getCurrentPosition(
+      (p) => {
+        this.pos.set([p.coords.latitude, p.coords.longitude]);
+        this.denied.set(false);
+        this.notify(this.x().located);
+      },
+      () => this.notify(this.t().deny),
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 },
+    );
+  }
+
+  private notify(message: string) {
+    this.toast.set(message);
+    setTimeout(() => this.toast.set(''), 2500);
+  }
+
   resetCard() {
+    this.level.set(-1);
     this.chosen.set([]);
     this.since.set(-1);
   }
