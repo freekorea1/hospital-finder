@@ -3,6 +3,12 @@
     <h1>{{ t().title }}</h1>
     <div class="row">
       <a class="btn sos" href="tel:119">119</a>
+      <select class="region" [attr.aria-label]="t().region" (change)="setSido($any($event.target).value)">
+        <option value="" [selected]="!sido()">{{ t().here }}</option>
+        @for (name of sidos(); track name) {
+          <option [value]="name" [selected]="sido() === name">{{ sidoName(name) }}</option>
+        }
+      </select>
       <select aria-label="language" (change)="setLang($any($event.target).value)">
         <option value="ko" [selected]="lang() === 'ko'">한국어</option>
         <option value="en" [selected]="lang() === 'en'">English</option>
@@ -11,6 +17,16 @@
       </select>
     </div>
   </div>
+  @if (sido()) {
+    <div class="row" id="sgg">
+      <select [attr.aria-label]="t().region" (change)="sgg.set($any($event.target).value)">
+        <option value="" [selected]="!sgg()">{{ sidoName(sido()) }} · {{ t().all }}</option>
+        @for (name of sggs(); track name) {
+          <option [value]="name" [selected]="sgg() === name">{{ name }}</option>
+        }
+      </select>
+    </div>
+  }
   <div class="row" id="search">
     <input type="search" enterkeyhint="search" [placeholder]="t().search" [attr.aria-label]="t().search"
       [value]="query()" (input)="query.set($any($event.target).value)" />
@@ -27,13 +43,6 @@
 </header>
 <main>
   <div id="status" class="sub">{{ status() }}</div>
-  @if (denied() && !pos()) {
-    <div class="row" id="places">
-      @for (p of starts; track $index) {
-        <button type="button" (click)="pos.set(p)">{{ t().places[$index] }}</button>
-      }
-    </div>
-  }
   @for (h of shown(); track $index) {
     <div class="card" [class.first]="$first">
       @if ($first && h.m !== null) { <small>{{ t().near }}</small> }

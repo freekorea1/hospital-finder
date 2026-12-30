@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
-import { D, Hospital, Lang, P, T } from './data';
+import { D, Hospital, Lang, SIDO, T } from './data';
 
 function distance(a: number, b: number, c: number, d: number) {
   const r = (x: number) => (x * Math.PI) / 180;
@@ -21,10 +21,11 @@ function initialLang(): Lang {
 })
 export class App {
   readonly depts = D;
-  readonly starts = P;
   readonly lang = signal<Lang>(initialLang());
   readonly dept = signal(0);
   readonly query = signal('');
+  readonly sido = signal('');
+  readonly sgg = signal('');
   readonly pos = signal<[number, number] | null>(null);
   readonly denied = signal(false);
   readonly failed = signal(false);
@@ -33,47 +34,80 @@ export class App {
   readonly t = computed(() => T[this.lang()]);
   readonly li = computed(() => ({ ko: 0, en: 1, ja: 2, zh: 3 })[this.lang()]);
 
-  private readonly sorted = computed(() => {
+  readonly sidos = computed(() => {
+    const names = new Set(this.data()?.items.map((h) => h[7]));
+    return Object.keys(SIDO).filter((n) => names.has(n));
+  });
+
+  readonly sggs = computed(() => {
+    const names = this.data()?.items.filter((h) => h[7] === this.sido()).map((h) => h[8]);
+    return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'ko'));
+  });
+
+  private readonly area = computed(() => {
+    const sido = this.sido();
+    const sgg = this.sgg();
+    const items = this.data()?.items ?? [];
+    return sido ? items.filter((h) => h[7] === sido && (!sgg || h[8] === sgg)) : items;
+  });
+
+  // 선택한 지역 안에 있으면 내 위치, 밖이면 지역 중심을 기준으로 정렬한다
+  private readonly origin = computed(() => {
     const pos = this.pos();
-    const data = this.data();
+    const area = this.area();
+    if (!this.sido() || !area.length) return { point: pos, mine: true };
+    if (pos && area.some((h) => distance(pos[0], pos[1], h[1], h[2]) < 2000)) {
+      return { point: pos, mine: true };
+    }
+    const middle = (i: 1 | 2) => area.map((h) => h[i]).sort((a, b) => a - b)[area.length >> 1];
+    return { point: [middle(1), middle(2)] as [number, number], mine: false };
+  });
+
+  private readonly sorted = computed(() => {
     const words = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
     const searching = words.length > 0;
-    if (!data || (!pos && !searching)) return null;
+    const { point, mine } = this.origin();
+    if (!this.data() || (!point && !searching)) return null;
     const bit = 1 << this.dept();
-    // 검색 중에는 진료과 구분 없이 이름과 주소에서 찾는다
-    return data.items
+    return this.area()
       .filter((h) => searching
         ? words.every((w) => `${h[0]} ${h[3]}`.toLowerCase().includes(w))
         : h[5] & bit)
-      .map(([name, lat, lng, addr, tel, , sp]) => ({
-        name, lat, lng, addr, tel,
-        specialist: !searching && (sp & bit) !== 0,
-        m: pos ? distance(pos[0], pos[1], lat, lng) : null,
-      }))
-      .sort((a, b) => (a.m ?? 0) - (b.m ?? 0));
+      .map((h) => {
+        const d = point ? distance(point[0], point[1], h[1], h[2]) : 0;
+        return {
+          name: h[0], lat: h[1], lng: h[2], addr: h[3], tel: h[4],
+          specialist: !searching && (h[6] & bit) !== 0,
+          d,
+          m: point && mine ? d : null,
+        };
+      })
+      .sort((a, b) => a.d - b.d);
   });
+
+  private readonly browsing = computed(() => !!this.sido() || !!this.query().trim());
 
   readonly far = computed(() => {
     const all = this.sorted();
-    if (all === null || this.query().trim()) return false;
-    return !all.length || all[0].m! > 5000;
+    return all !== null && !this.browsing() && (!all.length || all[0].d > 30000);
   });
 
   readonly shown = computed(() => {
     const all = this.sorted();
     if (!all || this.far()) return [];
-    if (this.query().trim()) return all.slice(0, 50);
-    const near = all.filter((h) => h.m! <= 1000).slice(0, 50);
+    if (this.browsing()) return all.slice(0, 50);
+    const near = all.filter((h) => h.d <= 1000).slice(0, 50);
     return near.length ? near : all.slice(0, 1);
   });
 
   readonly status = computed(() => {
     const t = this.t();
     if (this.failed()) return t.fail;
-    if (!this.sorted()) return this.denied() ? t.deny : t.load;
+    if (!this.sorted()) return this.denied() && this.data() ? t.deny : t.load;
     if (this.far()) return t.far;
-    if (this.query().trim()) return this.shown().length ? '' : t.empty;
-    return this.shown()[0].m! > 1000 ? t.none : '';
+    if (!this.shown().length) return t.empty;
+    if (this.browsing()) return this.origin().mine ? '' : t.center;
+    return this.shown()[0].d > 1000 ? t.none : '';
   });
 
   constructor() {
@@ -88,6 +122,16 @@ export class App {
   setLang(value: string) {
     this.lang.set(value as Lang);
     try { localStorage.setItem('lang', value); } catch {}
+  }
+
+  sidoName(name: string) {
+    return this.lang() === 'ko' ? name : SIDO[name][this.li() - 1];
+  }
+
+  setSido(value: string) {
+    this.sido.set(value);
+    this.sgg.set('');
+    scrollTo(0, 0);
   }
 
   select(index: number) {

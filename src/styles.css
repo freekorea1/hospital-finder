@@ -36,3 +36,7 @@ option{color:#10261f;background:#fff}
 .tel{display:inline-block;color:var(--fg);text-decoration:none;font-weight:600;padding:8px 0;font-variant-numeric:tabular-nums}
 .acts .btn{flex:1;background:var(--soft);color:var(--ac);font-weight:700}
 .acts .call{background:var(--ac);color:var(--on)}
+.top{flex-wrap:wrap}
+header select{max-width:120px;padding:0 8px}
+#sgg{margin-top:8px}
+header #sgg select{flex:1;max-width:none}
