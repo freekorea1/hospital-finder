@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 import { D, Hospital, Lang, SIDO, T } from './data';
+import { SGG } from './districts';
 
 function distance(a: number, b: number, c: number, d: number) {
   const r = (x: number) => (x * Math.PI) / 180;
@@ -132,6 +133,9 @@ export class App {
   // 데이터의 '부산강서구' 같은 이름에서 앞의 시·도 이름을 뺀다
   shortName(name: string) {
     const sido = this.sido();
+    const translated = this.lang() === 'ko' ? undefined : SGG[`${sido}|${name}`];
+    if (translated) return translated[this.li() - 1];
+    if (name === '부산진구') return name;
     return name.startsWith(sido) && name.length > sido.length + 1 ? name.slice(sido.length) : name;
   }
 
