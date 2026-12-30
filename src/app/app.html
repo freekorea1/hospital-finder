@@ -24,11 +24,12 @@
       </button>
     }
   </div>
+  <div id="hint" [class.off]="!!query().trim() || favOnly()"><b>{{ depts[dept()][li()] }}</b> {{ depts[dept()][4 + li()] }}</div>
 </header>
 <main #list>
   @if (status()) { <div id="status">{{ status() }}</div> }
   @for (h of shown(); track h.key) {
-    <article class="card" [class.first]="$first && h.m !== null">
+    <article class="card" [class.first]="$first && h.m !== null && !favOnly()" [attr.data-near]="t().near">
       <div class="head">
         <span class="badge" aria-hidden="true"><span class="ic i-{{ h.icon }}"></span></span>
         <div class="name">{{ h.name }}{{ h.specialist ? ' · ' + t().sp : '' }}</div>
@@ -44,12 +45,15 @@
       <div class="acts">
         @if (h.tel) { <a class="btn call" [href]="telHref(h.tel)" [attr.aria-label]="t().call + ' ' + h.tel"><span class="ic i-call" aria-hidden="true"></span>{{ h.tel }}</a> }
         <a class="btn" target="_blank" rel="noopener" [href]="mapHref(h)"><span class="ic i-map" aria-hidden="true"></span>{{ t().map }}</a>
-        <button type="button" class="btn" (click)="share(h)">{{ x().share }}</button>
+        <button type="button" class="btn" (click)="share(h)"><span class="ic i-share" aria-hidden="true"></span>{{ x().share }}</button>
       </div>
     </article>
   }
 </main>
-<details class="note"><summary>ⓘ {{ t().note }}@if (data(); as d) { · {{ t().upd }} {{ d.updated }} }</summary></details>
+<footer class="note">
+  <div>{{ t().note }}</div>
+  <div class="src">{{ x().src }}@if (data(); as d) { · {{ t().upd }} {{ d.updated }} }</div>
+</footer>
 <nav>
   <button type="button" [class.on]="!favOnly()" (click)="favOnly.set(false); list.scrollTop = 0"><span class="ic i-pin" aria-hidden="true"></span>{{ t().title }}</button>
   <button type="button" [class.on]="favOnly()" (click)="favOnly.set(true); list.scrollTop = 0"><span class="sym" aria-hidden="true">★</span>{{ x().fav }} {{ favs().length }}</button>
