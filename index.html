@@ -6,21 +6,33 @@
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
 <title>주변 병원</title>
 <style>
-:root{color-scheme:light dark;--bg:#f4f6f6;--card:#fff;--fg:#14201f;--sub:#5b6b69;--ac:#0b7a6f}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1615;--card:#1b2423;--fg:#e8efee;--sub:#9db0ad;--ac:#35b5a7}}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,sans-serif;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
-header,main{max-width:560px;margin:auto;padding:12px}
+:root{color-scheme:light dark;--bg:#f4f6f6;--card:#fff;--fg:#14201f;--sub:#5b6b69;--ac:#0b7a6f;--on:#fff;--line:#d5dddc}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1615;--card:#1b2423;--fg:#e8efee;--sub:#9db0ad;--ac:#35b5a7;--on:#04201d;--line:#31403e}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{position:sticky;top:0;z-index:2;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 8px) 0 8px}
+header>*,main{max-width:560px;margin-inline:auto;padding-inline:14px}
+main{padding-bottom:calc(env(safe-area-inset-bottom) + 24px)}
 h1{font-size:20px;margin:0}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row{display:flex;gap:8px;align-items:center}
 .top{justify-content:space-between}
-button,select,.btn{font:inherit;border:1px solid var(--ac);background:var(--card);color:var(--fg);border-radius:8px;padding:8px 12px;text-decoration:none}
-#tabs button.on{background:var(--ac);color:#fff}
-#tabs{margin:12px 0 4px}
-.card{background:var(--card);border-radius:12px;padding:14px;margin:10px 0}
+button,select,.btn{font:inherit;min-height:48px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:12px;padding:0 14px;text-decoration:none;touch-action:manipulation}
+#tabs{margin-top:8px;overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:none;border-radius:24px}
+#tabs button.on{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
+#hint{display:block;margin-top:4px}
+#places{flex-wrap:wrap;margin-top:8px}
+#status{margin-top:8px}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;border:1px solid var(--line)}
 .card.first{border:2px solid var(--ac)}
+.name{font-size:18px;font-weight:700}
+.tel{display:block;font-size:17px;font-weight:600;color:var(--ac);text-decoration:none;padding:8px 0;min-height:44px}
+.acts{margin-top:8px}
+.acts .btn{flex:1}
+.acts .call{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
 small,.sub{color:var(--sub)}
-.sos{background:#c62828;border-color:#c62828;color:#fff}
+.sos{background:#c62828;border-color:#c62828;color:#fff;font-weight:700}
 </style></head><body>
 <header>
 <div class="row top"><h1 id="title"></h1>
@@ -55,7 +67,8 @@ function render(){
 const t=T[lang],i={ko:0,en:1,ja:2}[lang];
 document.documentElement.lang=lang;document.title=t.title;$('lang').value=lang;
 $('title').textContent=t.title;$('note').textContent=t.note+(data?' · '+t.upd+' '+data.updated:'');
-$('tabs').replaceChildren(...D.map((d,n)=>{const b=el('button',d[i],n===dept?'on':'');b.onclick=()=>{dept=n;render()};return b}));
+const x=$('tabs').scrollLeft;$('tabs').replaceChildren(...D.map((d,n)=>{const b=el('button',d[i],n===dept?'on':'');b.onclick=()=>{dept=n;render();scrollTo(0,0)};return b}));
+$('tabs').scrollLeft=x;
 $('hint').textContent=D[dept][3+i];
 $('places').replaceChildren();$('list').replaceChildren();
 if(state==='fail'){$('status').textContent=t.fail;return}
@@ -69,9 +82,11 @@ if(!shown.length)shown=all.slice(0,1);
 $('list').replaceChildren(...shown.map(({h:[name,lat,lng,addr,tel,,sp],m},n)=>{
 const c=el('div','',n?'card':'card first');
 if(!n)c.append(el('small',t.near));
-c.append(el('div',name+(sp&(1<<dept)?' · '+t.sp:'')),el('div',(m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km')+' · '+addr,'sub'));
-const row=el('div','','row');
-if(tel){const a=el('a',t.call,'btn');a.href='tel:'+tel;row.append(a)}
+c.append(el('div',name+(sp&(1<<dept)?' · '+t.sp:''),'name'),el('div',(m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km')+' · '+addr,'sub'));
+const href='tel:'+tel.replace(/[^0-9+]/g,'');
+if(tel){const p=el('a','☎ '+tel,'tel');p.href=href;c.append(p)}
+const row=el('div','','row acts');
+if(tel){const a=el('a',t.call,'btn call');a.href=href;row.append(a)}
 const g=el('a',t.map,'btn');g.target='_blank';g.rel='noopener';
 g.href=lang==='ko'?'https://map.kakao.com/link/to/'+encodeURIComponent(name.replace(/,/g,' '))+','+lat+','+lng:'https://www.google.com/maps/search/?api=1&query='+lat+','+lng;
 row.append(g);c.append(row);return c}));
