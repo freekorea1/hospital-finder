@@ -136,7 +136,6 @@ export class App {
 
   select(index: number) {
     this.dept.set(index);
-    scrollTo(0, 0);
   }
 
   format(m: number) {

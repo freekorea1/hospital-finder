@@ -17,33 +17,29 @@
       </select>
     </div>
   </div>
-  @if (sido()) {
-    <div class="row" id="sgg">
-      <select [attr.aria-label]="t().region" (change)="sgg.set($any($event.target).value)">
-        <option value="" [selected]="!sgg()">{{ sidoName(sido()) }} · {{ t().all }}</option>
-        @for (name of sggs(); track name) {
-          <option [value]="name" [selected]="sgg() === name">{{ name }}</option>
-        }
-      </select>
-    </div>
-  }
+  <div class="row" id="sgg">
+    <select [attr.aria-label]="t().region" [disabled]="!sido()" (change)="sgg.set($any($event.target).value)">
+      <option value="" [selected]="!sgg()">{{ sido() ? sidoName(sido()) + ' · ' + t().all : t().here }}</option>
+      @for (name of sggs(); track name) {
+        <option [value]="name" [selected]="sgg() === name">{{ name }}</option>
+      }
+    </select>
+  </div>
   <div class="row" id="search">
     <input type="search" enterkeyhint="search" [placeholder]="t().search" [attr.aria-label]="t().search"
       [value]="query()" (input)="query.set($any($event.target).value)" />
     @if (query()) { <button type="button" (click)="query.set('')">{{ t().clear }}</button> }
   </div>
-  @if (!query().trim()) {
-  <div class="row" id="tabs">
+  <div class="row" id="tabs" [class.off]="!!query().trim()">
     @for (d of depts; track d[0]) {
-      <button type="button" [class.on]="$index === dept()" (click)="select($index)">
+      <button type="button" [class.on]="$index === dept()" (click)="select($index); list.scrollTop = 0">
         <span class="tile"><span class="ic i-{{ $index }}" aria-hidden="true"></span></span>{{ d[li()] }}
       </button>
     }
   </div>
   <small id="hint">{{ depts[dept()][4 + li()] }}</small>
-  }
 </header>
-<main>
+<main #list>
   <div id="status" class="sub">{{ status() }}</div>
   @for (h of shown(); track $index) {
     <div class="card" [class.first]="$first">
