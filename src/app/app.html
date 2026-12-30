@@ -1,7 +1,6 @@
 <header>
+  <h1>{{ t().title }}</h1>
   <div class="row top">
-    <h1>{{ t().title }}</h1>
-    <div class="row">
       <a class="btn sos" href="tel:119">119</a>
       <select class="region" [attr.aria-label]="t().region" (change)="setSido($any($event.target).value)">
         <option value="" [selected]="!sido()">{{ t().here }}</option>
@@ -16,15 +15,16 @@
         <option value="zh" [selected]="lang() === 'zh'">中文</option>
       </select>
     </div>
-  </div>
+  @if (sido()) {
   <div class="row" id="sgg">
-    <select [attr.aria-label]="t().region" [disabled]="!sido()" (change)="sgg.set($any($event.target).value)">
-      <option value="" [selected]="!sgg()">{{ sido() ? sidoName(sido()) + ' · ' + t().all : t().here }}</option>
+    <select [attr.aria-label]="t().region" (change)="sgg.set($any($event.target).value)">
+      <option value="" [selected]="!sgg()">{{ sidoName(sido()) }} · {{ t().all }}</option>
       @for (name of sggs(); track name) {
         <option [value]="name" [selected]="sgg() === name">{{ name }}</option>
       }
     </select>
   </div>
+  }
   <div class="row" id="search">
     <input type="search" enterkeyhint="search" [placeholder]="t().search" [attr.aria-label]="t().search"
       [value]="query()" (input)="query.set($any($event.target).value)" />

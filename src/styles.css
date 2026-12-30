@@ -61,3 +61,9 @@ h1{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #hint{height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header #sgg select:disabled{opacity:.5}
 @media(max-height:700px){#tabs{gap:2px}#tabs button{height:64px;gap:2px;padding:2px 0}#tabs .tile{width:40px;height:40px;border-radius:12px}#hint{display:none}}
+/* 제목 한 줄, 그 아래 119·지역·언어 */
+h1{flex:none;height:32px;margin-bottom:8px}
+.top{height:44px}
+.top .sos{flex:none;padding:0 20px}
+.top select{flex:1;min-width:0;max-width:none}
+@media(max-height:700px){h1{height:28px;font-size:18px;margin-bottom:6px}}
