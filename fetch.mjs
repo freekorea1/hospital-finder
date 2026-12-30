@@ -3,8 +3,6 @@ import { mkdir, writeFile } from 'node:fs/promises';
 const API = 'https://apis.data.go.kr/B551182/hospInfoServicev2/getHospBasisList';
 const key = process.env.DATA_GO_KR_KEY?.trim();
 if (!key) throw new Error('DATA_GO_KR_KEY Secret이 없습니다.');
-// 앱의 탭 순서와 같아야 함
-const DEPTS = ['01', '49', '13', '05', '14', '12', '11', '10'];
 // 서버가 바쁘면 잠시 기다렸다가 다시 요청 (최대 6번)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function request(q) {
@@ -23,40 +21,38 @@ async function request(q) {
     }
   }
 }
-const map = new Map();
-for (const [bit, code] of DEPTS.entries()) {
-  let count = 0;
-  for (let page = 1; ; page++) {
-    const q = new URLSearchParams({ serviceKey: key, sidoCd: '110000', dgsbjtCd: code, pageNo: page, numOfRows: 1000, _type: 'json' });
-    const res = await request(q);
-    const list = [res.body.items?.item ?? []].flat();
-    for (const h of list) {
-      const lat = Number(h.YPos), lng = Number(h.XPos);
-      if (!lat || !lng) continue;
-      const id = h.ykiho ?? h.yadmNm + h.addr;
-      const row = map.get(id) ?? [h.yadmNm, lat, lng, h.addr, String(h.telno ?? ''), 0];
-      row[5] |= 1 << bit;
-      map.set(id, row);
-      count++;
-    }
-    if (!list.length || page * 1000 >= res.body.totalCount) break;
-  }
-  console.log(`진료과 ${code}: ${count}곳`);
-  if (!count) {
-    // 원인 확인용 출력 (인증키는 출력하지 않음)
-    const tests = {
-      '서울+진료과': { sidoCd: '110000', dgsbjtCd: code },
-      '서울만': { sidoCd: '110000' },
-      '진료과만': { dgsbjtCd: code },
-      '조건 없음': {},
-    };
-    for (const [name, cond] of Object.entries(tests)) {
-      const r = await request(new URLSearchParams({ serviceKey: key, pageNo: 1, numOfRows: 1, _type: 'json', ...cond }));
-      console.log(`[${name}] totalCount=${r.body?.totalCount} 첫 항목=${JSON.stringify(r.body?.items)?.slice(0, 700)}`);
-    }
-  }
-  if (!count) throw new Error(`진료과 ${code} 결과가 0건입니다. 코드를 확인해야 합니다.`);
+// 진료과 조건 조회가 0건이어서, 서울 전체를 받아 이름과 종류로 분류한다.
+// 앱의 탭 순서: 내과, 치과, 이비인후과, 정형외과, 피부과, 안과, 소아청소년과, 산부인과
+const NAMES = [/내과/, /치과/, /이비인후/, /정형외과/, /피부/, /안과/, /소아/, /산부인과|여성/];
+function classify(name, kind) {
+  if (kind.includes('치과')) return 1 << 1;
+  if (kind.includes('한의') || kind.includes('한방')) return 0;
+  let bits = 0;
+  // 상급종합·종합병원은 치과를 뺀 모든 탭에 표시
+  if (kind.includes('상급종합') || kind.includes('종합병원')) bits = 0b11111101;
+  NAMES.forEach((re, i) => { if (re.test(name)) bits |= 1 << i; });
+  return bits;
 }
+const map = new Map();
+let received = 0;
+for (let page = 1; ; page++) {
+  const res = await request(new URLSearchParams({ serviceKey: key, sidoCd: '110000', pageNo: page, numOfRows: 1000, _type: 'json' }));
+  const list = [res.body.items?.item ?? []].flat();
+  received += list.length;
+  for (const h of list) {
+    const lat = Number(h.YPos), lng = Number(h.XPos);
+    const bits = classify(String(h.yadmNm), String(h.clCdNm));
+    if (!lat || !lng || !bits) continue;
+    map.set(h.ykiho ?? h.yadmNm + h.addr, [h.yadmNm, lat, lng, h.addr, String(h.telno ?? ''), bits]);
+  }
+  console.log(`${received} / ${res.body.totalCount}곳 받음`);
+  if (!list.length || received >= res.body.totalCount) break;
+}
+['내과', '치과', '이비인후과', '정형외과', '피부과', '안과', '소아청소년과', '산부인과'].forEach((label, i) => {
+  const count = [...map.values()].filter((r) => r[5] & (1 << i)).length;
+  console.log(`${label}: ${count}곳`);
+  if (!count) throw new Error(`${label} 결과가 0건입니다.`);
+});
 await mkdir('data', { recursive: true });
 const updated = new Date().toISOString().slice(0, 10);
 await writeFile('data/hospitals.json', JSON.stringify({ updated, items: [...map.values()] }));
