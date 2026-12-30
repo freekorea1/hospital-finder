@@ -31,9 +31,9 @@ small,.sub{color:var(--sub)}
 <main><div id="status" class="sub"></div><div class="row" id="places"></div><div id="list"></div><p><small id="note"></small></p></main>
 <script>
 const T={
-ko:{title:'주변 병원',load:'위치를 확인하고 있어요…',deny:'위치를 사용할 수 없어요. 기준 위치를 골라 주세요.',fail:'병원 데이터를 불러오지 못했어요.',none:'1km 안에 없어 가장 가까운 곳을 보여드려요.',far:'현재 서울 지역만 지원합니다.',call:'전화',map:'길찾기',near:'가장 가까움',note:'진료과는 병원 이름과 종류로 분류해 일부가 빠질 수 있습니다. 방문 전에 진료 여부를 전화로 확인하세요. 위치는 휴대폰 안에서만 사용합니다. 출처: 건강보험심사평가원',upd:'데이터 기준일',places:['서울시청','강남역','홍대입구']},
-en:{title:'Clinics Nearby',load:'Finding your location…',deny:'Location unavailable. Choose a starting point.',fail:'Could not load hospital data.',none:'Nothing within 1 km. Showing the closest one.',far:'Only Seoul is supported for now.',call:'Call',map:'Directions',near:'Closest',note:'Departments are guessed from hospital names, so some may be missing. Call ahead to check opening hours. Your location stays on your phone. Names and addresses are in Korean. Source: HIRA',upd:'Data as of',places:['City Hall','Gangnam Stn.','Hongdae']},
-ja:{title:'近くの病院',load:'現在地を確認しています…',deny:'位置情報を使えません。基準の場所を選んでください。',fail:'病院データを読み込めませんでした。',none:'1km以内にないため、一番近い病院を表示します。',far:'現在はソウルのみ対応しています。',call:'電話',map:'経路',near:'一番近い',note:'診療科は病院名と種別で分類しているため、漏れる場合があります。受診前に電話で診療時間を確認してください。位置情報は端末内でのみ使います。病院名と住所は韓国語です。出典：健康保険審査評価院',upd:'データ基準日',places:['ソウル市庁','江南駅','弘大入口']}};
+ko:{title:'주변 병원',load:'위치를 확인하고 있어요…',deny:'위치를 사용할 수 없어요. 기준 위치를 골라 주세요.',fail:'병원 데이터를 불러오지 못했어요.',none:'1km 안에 없어 가장 가까운 곳을 보여드려요.',far:'현재 서울 지역만 지원합니다.',call:'전화',map:'길찾기',near:'가장 가까움',sp:'전문의',note:'진료과는 심평원에 등록된 진료과목 기준입니다. 방문 전에 진료 여부를 전화로 확인하세요. 위치는 휴대폰 안에서만 사용합니다. 출처: 건강보험심사평가원',upd:'데이터 기준일',places:['서울시청','강남역','홍대입구']},
+en:{title:'Clinics Nearby',load:'Finding your location…',deny:'Location unavailable. Choose a starting point.',fail:'Could not load hospital data.',none:'Nothing within 1 km. Showing the closest one.',far:'Only Seoul is supported for now.',call:'Call',map:'Directions',near:'Closest',sp:'Specialist',note:'Departments are as registered with HIRA. Call ahead to check opening hours. Your location stays on your phone. Names and addresses are in Korean. Source: HIRA',upd:'Data as of',places:['City Hall','Gangnam Stn.','Hongdae']},
+ja:{title:'近くの病院',load:'現在地を確認しています…',deny:'位置情報を使えません。基準の場所を選んでください。',fail:'病院データを読み込めませんでした。',none:'1km以内にないため、一番近い病院を表示します。',far:'現在はソウルのみ対応しています。',call:'電話',map:'経路',near:'一番近い',sp:'専門医',note:'診療科は審査評価院の登録情報に基づきます。受診前に電話で診療時間を確認してください。位置情報は端末内でのみ使います。病院名と住所は韓国語です。出典：健康保険審査評価院',upd:'データ基準日',places:['ソウル市庁','江南駅','弘大入口']}};
 const D=[
 ['내과','Internal','内科','감기·배탈·열','cold, stomach, fever','かぜ・腹痛・発熱'],
 ['치과','Dental','歯科','치아·잇몸','teeth, gums','歯・歯ぐき'],
@@ -66,10 +66,10 @@ if(!all.length||all[0].m>5000){$('status').textContent=t.far;return}
 let shown=all.filter(x=>x.m<=1000).slice(0,50);
 $('status').textContent=shown.length?'':t.none;
 if(!shown.length)shown=all.slice(0,1);
-$('list').replaceChildren(...shown.map(({h:[name,lat,lng,addr,tel],m},n)=>{
+$('list').replaceChildren(...shown.map(({h:[name,lat,lng,addr,tel,,sp],m},n)=>{
 const c=el('div','',n?'card':'card first');
 if(!n)c.append(el('small',t.near));
-c.append(el('div',name),el('div',(m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km')+' · '+addr,'sub'));
+c.append(el('div',name+(sp&(1<<dept)?' · '+t.sp:'')),el('div',(m<1000?Math.round(m)+' m':(m/1000).toFixed(1)+' km')+' · '+addr,'sub'));
 const row=el('div','','row');
 if(tel){const a=el('a',t.call,'btn');a.href='tel:'+tel;row.append(a)}
 const g=el('a',t.map,'btn');g.target='_blank';g.rel='noopener';
