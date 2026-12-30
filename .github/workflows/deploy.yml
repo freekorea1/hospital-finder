@@ -15,12 +15,13 @@ jobs:
       url: ${{ steps.pages.outputs.page_url }}
     steps:
       - uses: actions/checkout@v7
-      - run: |
-          mkdir -p site/data
-          cp index.html manifest.json icon.svg site/
-          cp hospitals.json site/data/
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run build
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: site
+          path: dist/browser
       - id: pages
         uses: actions/deploy-pages@v4
