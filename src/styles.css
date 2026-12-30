@@ -25,3 +25,5 @@ button,select,.btn{font:inherit;min-height:48px;display:inline-flex;align-items:
 .acts .call{background:var(--ac);border-color:var(--ac);color:var(--on);font-weight:700}
 small,.sub{color:var(--sub)}
 .sos{background:#c62828;border-color:#c62828;color:#fff;font-weight:700}
+#search{margin-top:8px}
+#search input{flex:1;min-width:0;font:inherit;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg)}
