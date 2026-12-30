@@ -37,9 +37,12 @@
   @for (h of shown(); track $index) {
     <div class="card" [class.first]="$first">
       @if ($first && h.m !== null) { <small>{{ t().near }}</small> }
-      <div class="name">{{ h.name }}{{ h.specialist ? ' · ' + t().sp : '' }}</div>
-      <div class="sub">@if (h.m !== null) { {{ format(h.m) }} · }{{ h.addr }}</div>
-      @if (h.tel) { <a class="tel" [href]="telHref(h.tel)">☎ {{ h.tel }}</a> }
+      <div class="head">
+        <div class="name">{{ h.name }}{{ h.specialist ? ' · ' + t().sp : '' }}</div>
+        @if (h.m !== null) { <div class="dist">{{ format(h.m) }}</div> }
+      </div>
+      <div class="sub addr">{{ h.addr }}</div>
+      @if (h.tel) { <a class="tel" [href]="telHref(h.tel)">{{ h.tel }}</a> }
       <div class="row acts">
         @if (h.tel) { <a class="btn call" [href]="telHref(h.tel)">{{ t().call }}</a> }
         <a class="btn" target="_blank" rel="noopener" [href]="mapHref(h)">{{ t().map }}</a>
