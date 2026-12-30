@@ -87,6 +87,7 @@ export class App {
         return {
           name: h[0], lat: h[1], lng: h[2], addr: h[3], tel: h[4],
           icon: searching ? iconOf(h[0], h[5]) : this.dept(),
+          subjects: D.map((_, i) => i).filter((i) => h[5] & (1 << i)),
           specialist: !searching && (h[6] & bit) !== 0,
           d,
           m: point && mine ? d : null,

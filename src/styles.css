@@ -88,3 +88,9 @@ h1 img{flex:none}
 .badge{flex:none;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--ac);display:grid;place-items:center}
 .head{justify-content:flex-start}
 .head .name{flex:1;min-width:0}
+.head{align-items:center}
+.head .name{line-height:1.3}
+.subjects{display:flex;flex-wrap:wrap;gap:4px;margin:10px 0 8px}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:8px;background:var(--soft);color:var(--sub);font-size:12px;font-weight:600}
+.chip.on{color:var(--ac)}
+.chip .ic{width:14px;height:14px}

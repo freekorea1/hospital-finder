@@ -36,6 +36,11 @@
         <div class="name">{{ h.name }}{{ h.specialist ? ' · ' + t().sp : '' }}</div>
         @if (h.m !== null) { <div class="dist">{{ format(h.m) }}</div> }
       </div>
+      <div class="subjects">
+        @for (i of h.subjects; track i) {
+          <span class="chip" [class.on]="i === h.icon"><span class="ic i-{{ i }}" aria-hidden="true"></span>{{ depts[i][li()] }}</span>
+        }
+      </div>
       <div class="sub addr">{{ h.addr }}</div>
       @if (h.tel) { <a class="tel" [href]="telHref(h.tel)">{{ h.tel }}</a> }
       <div class="row acts">
