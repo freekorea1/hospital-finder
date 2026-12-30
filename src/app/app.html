@@ -1,5 +1,5 @@
 <header>
-  <h1>{{ t().title }}</h1>
+  <h1><img src="icon.svg" alt="" width="32" height="32">{{ t().title }}</h1>
   <div class="row top">
       <a class="btn sos" href="tel:119">119</a>
       <button type="button" class="region" aria-haspopup="dialog" (click)="picking.set(true)">
@@ -32,6 +32,7 @@
     <div class="card" [class.first]="$first">
       @if ($first && h.m !== null) { <small>{{ t().near }}</small> }
       <div class="head">
+        <span class="badge" aria-hidden="true"><span class="ic i-{{ h.icon }}"></span></span>
         <div class="name">{{ h.name }}{{ h.specialist ? ' · ' + t().sp : '' }}</div>
         @if (h.m !== null) { <div class="dist">{{ format(h.m) }}</div> }
       </div>

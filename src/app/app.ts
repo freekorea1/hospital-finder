@@ -8,6 +8,13 @@ function distance(a: number, b: number, c: number, d: number) {
   return 12742000 * Math.asin(Math.sqrt(h));
 }
 
+// 검색 결과의 아이콘: 이름에 드러난 진료과를 먼저, 없으면 등록된 첫 진료과
+const NAMES = [/내과/, /치과/, /이비인후/, /정형외과/, /피부/, /안과/, /소아/, /산부인과|여성/];
+function iconOf(name: string, bits: number) {
+  const byName = NAMES.findIndex((re, i) => re.test(name) && bits & (1 << i));
+  return byName >= 0 ? byName : Math.max(0, NAMES.findIndex((_, i) => bits & (1 << i)));
+}
+
 function initialLang(): Lang {
   let saved: string | null = null;
   try { saved = localStorage.getItem('lang'); } catch {}
@@ -79,6 +86,7 @@ export class App {
         const d = point ? distance(point[0], point[1], h[1], h[2]) : 0;
         return {
           name: h[0], lat: h[1], lng: h[2], addr: h[3], tel: h[4],
+          icon: searching ? iconOf(h[0], h[5]) : this.dept(),
           specialist: !searching && (h[6] & bit) !== 0,
           d,
           m: point && mine ? d : null,

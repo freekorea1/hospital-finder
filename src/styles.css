@@ -82,3 +82,9 @@ h1{flex:none;height:32px;margin-bottom:8px}
 .col:first-child button.on{background:var(--soft);font-weight:800}
 .col:last-child button.on{background:var(--ac);color:var(--on);font-weight:800}
 .i-pin{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2'%3E%3Cpath d='M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z'/%3E%3Ccircle cx='12' cy='10' r='3'/%3E%3C/svg%3E")}
+h1{display:flex;align-items:center;gap:8px}
+h1 img{flex:none}
+@media(max-height:700px){h1 img{width:28px;height:28px}}
+.badge{flex:none;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--ac);display:grid;place-items:center}
+.head{justify-content:flex-start}
+.head .name{flex:1;min-width:0}
