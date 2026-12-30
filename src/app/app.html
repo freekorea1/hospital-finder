@@ -54,8 +54,9 @@
       </div>
     </div>
   }
-  <p><small>{{ t().note }}@if (data(); as d) { · {{ t().upd }} {{ d.updated }} }</small></p>
+
 </main>
+<footer><small>{{ t().note }}@if (data(); as d) { · {{ t().upd }} {{ d.updated }} }</small></footer>
 @if (picking()) {
   <div class="backdrop" (click)="picking.set(false)">
     <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="t().region" (click)="$event.stopPropagation()">
@@ -99,6 +100,9 @@
         <button type="button" [class.on]="since() === $index" (click)="since.set(since() === $index ? -1 : $index)">{{ s[li()] }}</button>
       }
     </div>
-    <button type="button" class="done" (click)="card.set(false)">{{ x().close }}</button>
+    <div class="row">
+      <button type="button" class="done" [disabled]="!chosen().length && since() < 0" (click)="resetCard()">↺ {{ x().reset }}</button>
+      <button type="button" class="done" (click)="card.set(false)">{{ x().close }}</button>
+    </div>
   </div>
 }

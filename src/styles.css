@@ -110,3 +110,8 @@ h1 img{flex:none}
 .say .sub{font-size:18px;font-weight:500}
 .picks{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 .done{width:100%;margin-top:8px}
+footer{flex:none;border-top:1px solid var(--line);background:var(--card);padding:8px 16px calc(env(safe-area-inset-bottom) + 8px);text-align:center}
+footer small{display:block;max-width:560px;margin:auto;font-size:11px;line-height:1.4}
+main{padding-bottom:8px}
+.talkview .row .done{flex:1}
+.done:disabled{opacity:.4}

@@ -55,6 +55,11 @@ export class App {
     try { localStorage.setItem('favs', JSON.stringify(this.favs())); } catch {}
   }
 
+  resetCard() {
+    this.chosen.set([]);
+    this.since.set(-1);
+  }
+
   toggleSymptom(i: number) {
     this.chosen.update((c) => (c.includes(i) ? c.filter((n) => n !== i) : [...c, i]));
   }

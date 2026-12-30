@@ -1,9 +1,9 @@
 import { Lang } from './data';
-export const X: Record<Lang, Record<'fav' | 'share' | 'copied' | 'nofav' | 'card' | 'guide' | 'close', string>> = {
-  ko: { fav: '즐겨찾기', share: '공유', copied: '복사했어요', nofav: '별을 눌러 병원을 저장해 보세요.', card: '증상 카드', guide: '증상을 고르고 접수처에 화면을 보여주세요.', close: '닫기' },
-  en: { fav: 'Favorites', share: 'Share', copied: 'Copied', nofav: 'Tap the star to save a clinic.', card: 'Symptom card', guide: 'Choose symptoms, then show this screen at the desk.', close: 'Close' },
-  ja: { fav: 'お気に入り', share: '共有', copied: 'コピーしました', nofav: '星を押して病院を保存してください。', card: '症状カード', guide: '症状を選んで、受付で画面を見せてください。', close: '閉じる' },
-  zh: { fav: '收藏', share: '分享', copied: '已复制', nofav: '点星号即可收藏医院。', card: '症状卡', guide: '选择症状后，向挂号处出示屏幕。', close: '关闭' },
+export const X: Record<Lang, Record<'fav' | 'share' | 'copied' | 'nofav' | 'card' | 'guide' | 'close' | 'reset', string>> = {
+  ko: { reset: '초기화', fav: '즐겨찾기', share: '공유', copied: '복사했어요', nofav: '별을 눌러 병원을 저장해 보세요.', card: '증상 카드', guide: '증상을 고르고 접수처에 화면을 보여주세요.', close: '닫기' },
+  en: { reset: 'Reset', fav: 'Favorites', share: 'Share', copied: 'Copied', nofav: 'Tap the star to save a clinic.', card: 'Symptom card', guide: 'Choose symptoms, then show this screen at the desk.', close: 'Close' },
+  ja: { reset: 'リセット', fav: 'お気に入り', share: '共有', copied: 'コピーしました', nofav: '星を押して病院を保存してください。', card: '症状カード', guide: '症状を選んで、受付で画面を見せてください。', close: '閉じる' },
+  zh: { reset: '重置', fav: '收藏', share: '分享', copied: '已复制', nofav: '点星号即可收藏医院。', card: '症状卡', guide: '选择症状后，向挂号处出示屏幕。', close: '关闭' },
 };
 // [접수처에 보여줄 한국어, 영어, 일본어, 중국어]
 export const SYMPTOMS = [
