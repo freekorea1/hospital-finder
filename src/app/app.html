@@ -2,12 +2,9 @@
   <h1>{{ t().title }}</h1>
   <div class="row top">
       <a class="btn sos" href="tel:119">119</a>
-      <select class="region" [attr.aria-label]="t().region" (change)="setSido($any($event.target).value)">
-        <option value="" [selected]="!sido()">{{ t().here }}</option>
-        @for (name of sidos(); track name) {
-          <option [value]="name" [selected]="sido() === name">{{ sidoName(name) }}</option>
-        }
-      </select>
+      <button type="button" class="region" aria-haspopup="dialog" (click)="picking.set(true)">
+        <span class="ic i-pin" aria-hidden="true"></span><span>{{ regionLabel() }}</span>
+      </button>
       <select aria-label="language" (change)="setLang($any($event.target).value)">
         <option value="ko" [selected]="lang() === 'ko'">한국어</option>
         <option value="en" [selected]="lang() === 'en'">English</option>
@@ -15,16 +12,6 @@
         <option value="zh" [selected]="lang() === 'zh'">中文</option>
       </select>
     </div>
-  @if (sido()) {
-  <div class="row" id="sgg">
-    <select [attr.aria-label]="t().region" (change)="sgg.set($any($event.target).value)">
-      <option value="" [selected]="!sgg()">{{ sidoName(sido()) }} · {{ t().all }}</option>
-      @for (name of sggs(); track name) {
-        <option [value]="name" [selected]="sgg() === name">{{ name }}</option>
-      }
-    </select>
-  </div>
-  }
   <div class="row" id="search">
     <input type="search" enterkeyhint="search" [placeholder]="t().search" [attr.aria-label]="t().search"
       [value]="query()" (input)="query.set($any($event.target).value)" />
@@ -58,3 +45,28 @@
   }
   <p><small>{{ t().note }}@if (data(); as d) { · {{ t().upd }} {{ d.updated }} }</small></p>
 </main>
+@if (picking()) {
+  <div class="backdrop" (click)="picking.set(false)">
+    <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="t().region" (click)="$event.stopPropagation()">
+      <div class="bar">
+        <button type="button" (click)="setSido(''); picking.set(false)"><span class="ic i-pin" aria-hidden="true"></span>{{ t().here }}</button>
+        <button type="button" (click)="picking.set(false)">{{ t().close }}</button>
+      </div>
+      <div class="cols">
+        <div class="col">
+          @for (name of sidos(); track name) {
+            <button type="button" [class.on]="sido() === name" (click)="setSido(name)">{{ sidoName(name) }}</button>
+          }
+        </div>
+        <div class="col">
+          @if (sido()) {
+            <button type="button" [class.on]="!sgg()" (click)="pick('')">{{ t().all }}</button>
+            @for (name of sggs(); track name) {
+              <button type="button" [class.on]="sgg() === name" (click)="pick(name)">{{ shortName(name) }}</button>
+            }
+          }
+        </div>
+      </div>
+    </div>
+  </div>
+}

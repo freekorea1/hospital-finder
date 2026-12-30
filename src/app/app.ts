@@ -26,6 +26,7 @@ export class App {
   readonly query = signal('');
   readonly sido = signal('');
   readonly sgg = signal('');
+  readonly picking = signal(false);
   readonly pos = signal<[number, number] | null>(null);
   readonly denied = signal(false);
   readonly failed = signal(false);
@@ -128,10 +129,26 @@ export class App {
     return this.lang() === 'ko' ? name : SIDO[name][this.li() - 1];
   }
 
+  // 데이터의 '부산강서구' 같은 이름에서 앞의 시·도 이름을 뺀다
+  shortName(name: string) {
+    const sido = this.sido();
+    return name.startsWith(sido) && name.length > sido.length + 1 ? name.slice(sido.length) : name;
+  }
+
+  regionLabel() {
+    const sido = this.sido();
+    if (!sido) return this.t().here;
+    return this.sgg() ? `${this.sidoName(sido)} ${this.shortName(this.sgg())}` : this.sidoName(sido);
+  }
+
+  pick(sgg: string) {
+    this.sgg.set(sgg);
+    this.picking.set(false);
+  }
+
   setSido(value: string) {
     this.sido.set(value);
     this.sgg.set('');
-    scrollTo(0, 0);
   }
 
   select(index: number) {
