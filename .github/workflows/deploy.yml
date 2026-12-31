@@ -20,6 +20,10 @@ jobs:
           node-version: 24
       - run: npm ci
       - run: npm run build
+      - name: 결과물 확인
+        run: |
+          test -f dist/browser/index.html
+          test -f dist/browser/data/hospitals.json
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/browser
