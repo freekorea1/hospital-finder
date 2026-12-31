@@ -147,3 +147,7 @@ header input::placeholder{font-size:13px}
 .tile .ic{width:17px;height:17px}
 #hint{margin-top:3px;height:18px;line-height:18px;font-size:11px;border-radius:6px}
 #tabs button{width:auto;min-width:58px;padding:0 3px}
+.meta{display:flex;flex-wrap:wrap;align-items:flex-start;column-gap:8px;margin-top:2px}
+.meta .hours{margin:0;line-height:24px}
+.meta details.hours[open]{flex-basis:100%}
+.meta .subjects{margin:0 0 0 auto;min-height:24px;align-items:center;justify-content:flex-end;flex-wrap:wrap;overflow:visible}
