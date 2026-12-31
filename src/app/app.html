@@ -68,8 +68,10 @@
   }
 </main>
 <footer class="note">
-  <div>{{ t().note }}</div>
-  <div class="src">{{ x().src }}@if (data(); as d) { · {{ t().upd }} {{ d.updated }} }</div>
+  @if (noteOpen()) { <div>{{ t().note }}</div> }
+  <button type="button" [attr.aria-expanded]="noteOpen()" (click)="toggleNote()">
+    ⓘ {{ x().src }}@if (data(); as d) { · {{ d.updated }} } {{ noteOpen() ? '▾' : '▴' }}
+  </button>
 </footer>
 <nav>
   <button type="button" [class.on]="!favOnly()" (click)="favOnly.set(false); list.scrollTop = 0"><span class="ic i-pin" aria-hidden="true"></span>{{ t().title }}</button>
@@ -115,7 +117,7 @@
     </div>
     <div class="say" lang="ko" aria-live="polite">
       @if (since() >= 0) { <div>{{ sinces[since()][0] }}</div> }
-      @for (i of chosen(); track i) { <div>{{ symptoms[i][1] }}</div> } @empty { <div class="sub">증상을 선택해 주세요</div> }
+      @for (i of chosen(); track i) { <div>{{ symptoms[i][1] }}</div> } @empty { <div class="sub" [attr.lang]="lang()">{{ x().pick }}</div> }
       @if (level() >= 0) { <div>{{ levels[level()][0] }}</div> }
     </div>
     <p class="guide">{{ x().guide }}</p>

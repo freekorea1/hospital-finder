@@ -21,6 +21,10 @@ function loadFavs(): string[] {
   try { return JSON.parse(localStorage.getItem('favs') ?? '[]'); } catch { return []; }
 }
 
+function firstVisit() {
+  try { return !localStorage.getItem('noteSeen'); } catch { return true; }
+}
+
 function initialLang(): Lang {
   let saved: string | null = null;
   try { saved = localStorage.getItem('lang'); } catch {}
@@ -57,6 +61,12 @@ export class App {
   }
 
   readonly cats = CATS;
+  readonly noteOpen = signal(firstVisit());
+
+  toggleNote() {
+    this.noteOpen.update((v) => !v);
+    try { localStorage.setItem('noteSeen', '1'); } catch {}
+  }
   readonly hr = computed(() => H[this.lang()]);
   readonly range = range;
   readonly today = today;
@@ -199,7 +209,7 @@ export class App {
 
   constructor() {
     effect(() => {
-      document.documentElement.lang = this.lang();
+      document.documentElement.lang = this.lang() === 'zh' ? 'zh-CN' : this.lang();
       document.title = this.t().title;
     });
     this.load();

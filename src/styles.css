@@ -151,3 +151,6 @@ header input::placeholder{font-size:13px}
 .meta .hours{margin:0;line-height:24px}
 .meta details.hours[open]{flex-basis:100%}
 .meta .subjects{margin:0 0 0 auto;min-height:24px;align-items:center;justify-content:flex-end;flex-wrap:wrap;overflow:visible}
+.note{padding:2px 12px}
+.note>div{padding-top:4px}
+.note button{width:100%;min-height:28px;height:28px;background:none;color:var(--sub);font-size:10.5px;font-weight:500;padding:0}
