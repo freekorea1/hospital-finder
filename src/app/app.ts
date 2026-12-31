@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
 import { D, Hospital, Lang, SIDO, T } from './data';
 import { CATS, LEVEL, SINCE, SYMPTOMS, X } from './extra';
+import { H, range, today } from './hours';
 import { SGG } from './districts';
 
 function distance(a: number, b: number, c: number, d: number) {
@@ -56,6 +57,9 @@ export class App {
   }
 
   readonly cats = CATS;
+  readonly hr = computed(() => H[this.lang()]);
+  readonly range = range;
+  readonly today = today;
   readonly levels = LEVEL;
   readonly cat = signal(0);
   readonly level = signal(-1);
@@ -157,6 +161,8 @@ export class App {
           key: `${h[0]}|${h[3]}`,
           icon: searching || fav ? iconOf(h[0], h[5]) : this.dept(),
           subjects: D.map((_, i) => i).filter((i) => h[5] & (1 << i)),
+          week: h[9],
+          lunch: h[10],
           specialist: !searching && !fav && (h[6] & bit) !== 0,
           d,
           m: point && mine ? d : null,
