@@ -68,7 +68,7 @@
   }
 </main>
 <footer class="note">
-  @if (noteOpen()) { <div>{{ t().note }}</div> }
+  @if (noteOpen()) { <div>{{ t().note }} <a href="privacy.html">{{ x().privacy }}</a></div> }
   <button type="button" [attr.aria-expanded]="noteOpen()" (click)="toggleNote()">
     ⓘ {{ x().src }}@if (data(); as d) { · {{ d.updated }} } {{ noteOpen() ? '▾' : '▴' }}
   </button>
@@ -117,13 +117,13 @@
     </div>
     <div class="say" lang="ko" aria-live="polite">
       @if (since() >= 0) { <div>{{ sinces[since()][0] }}</div> }
-      @for (i of chosen(); track i) { <div>{{ symptoms[i][1] }}</div> } @empty { @if (!custom().trim()) { <div class="sub" [attr.lang]="lang()">{{ x().pick }}</div> } }
+      @for (i of chosen(); track i) { <div>{{ symptoms[i][1] }}</div> }
       @if (level() >= 0) { <div>{{ levels[level()][0] }}</div> }
-      @if (custom().trim()) { <div class="own" [attr.lang]="null">{{ custom() }}</div> }
+      <textarea class="write" rows="1" maxlength="200" [attr.aria-label]="x().pick"
+        [placeholder]="!chosen().length && since() < 0 && level() < 0 ? x().pick : '＋'"
+        [value]="custom()" (input)="custom.set($any($event.target).value)"></textarea>
     </div>
-    <p class="guide">{{ x().guide }}</p>
-    <textarea class="write" rows="2" maxlength="200" [placeholder]="x().write" [attr.aria-label]="x().write"
-      [value]="custom()" (input)="custom.set($any($event.target).value)"></textarea>
+    <p class="guide">{{ x().guide }} {{ x().notr }}</p>
     <div class="cats">
       @for (c of cats; track $index) {
         <button type="button" [class.on]="cat() === $index" (click)="cat.set($index); pane.scrollTop = 0">{{ c[li()] }}</button>

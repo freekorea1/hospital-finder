@@ -169,3 +169,7 @@ header input::placeholder{font-size:14px}
 .tile{width:36px;height:36px;border-radius:12px}
 .tile .ic{width:20px;height:20px}
 #hint{margin-top:5px;height:22px;line-height:22px;font-size:12px}
+.note a{color:var(--ac);white-space:nowrap}
+.say .write{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;font:inherit;color:var(--fg);min-height:1.5em;field-sizing:content;outline:none}
+.say .write::placeholder{color:var(--sub);font-size:18px;font-weight:500}
+.say:focus-within{box-shadow:0 0 0 3px rgba(37,99,235,.25)}
