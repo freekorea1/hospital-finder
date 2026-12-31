@@ -61,6 +61,7 @@ export class App {
   }
 
   readonly cats = CATS;
+  readonly custom = signal('');
   readonly noteOpen = signal(firstVisit());
 
   toggleNote() {
@@ -96,6 +97,7 @@ export class App {
 
   resetCard() {
     this.level.set(-1);
+    this.custom.set('');
     this.chosen.set([]);
     this.since.set(-1);
   }

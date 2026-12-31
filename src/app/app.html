@@ -117,10 +117,13 @@
     </div>
     <div class="say" lang="ko" aria-live="polite">
       @if (since() >= 0) { <div>{{ sinces[since()][0] }}</div> }
-      @for (i of chosen(); track i) { <div>{{ symptoms[i][1] }}</div> } @empty { <div class="sub" [attr.lang]="lang()">{{ x().pick }}</div> }
+      @for (i of chosen(); track i) { <div>{{ symptoms[i][1] }}</div> } @empty { @if (!custom().trim()) { <div class="sub" [attr.lang]="lang()">{{ x().pick }}</div> } }
       @if (level() >= 0) { <div>{{ levels[level()][0] }}</div> }
+      @if (custom().trim()) { <div class="own" [attr.lang]="null">{{ custom() }}</div> }
     </div>
     <p class="guide">{{ x().guide }}</p>
+    <textarea class="write" rows="2" maxlength="200" [placeholder]="x().write" [attr.aria-label]="x().write"
+      [value]="custom()" (input)="custom.set($any($event.target).value)"></textarea>
     <div class="cats">
       @for (c of cats; track $index) {
         <button type="button" [class.on]="cat() === $index" (click)="cat.set($index); pane.scrollTop = 0">{{ c[li()] }}</button>
@@ -146,7 +149,7 @@
       </div>
     </div>
     <div class="row">
-      <button type="button" class="done" [disabled]="!chosen().length && since() < 0 && level() < 0" (click)="resetCard()">↺ {{ x().reset }}</button>
+      <button type="button" class="done" [disabled]="!chosen().length && since() < 0 && level() < 0 && !custom()" (click)="resetCard()">↺ {{ x().reset }}</button>
       <button type="button" class="done" (click)="card.set(false)">{{ x().close }}</button>
     </div>
   </div>
