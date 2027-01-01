@@ -173,3 +173,4 @@ header input::placeholder{font-size:14px}
 .say .write{display:block;width:100%;margin:0;padding:0;border:0;border-radius:0;background:none;font:inherit;color:var(--fg);min-height:1.5em;field-sizing:content;outline:none}
 .say .write::placeholder{color:var(--sub);font-size:18px;font-weight:500}
 .say:focus-within{box-shadow:0 0 0 3px rgba(37,99,235,.25)}
+.note button{height:auto;line-height:1.35}
