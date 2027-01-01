@@ -61,6 +61,9 @@ export class App {
   }
 
   readonly cats = CATS;
+  // 1분마다 진료중 여부를 다시 계산한다
+  private readonly tick = signal(0);
+  private readonly timer = setInterval(() => this.tick.update((n) => n + 1), 60000);
   readonly custom = signal('');
   readonly noteOpen = signal(firstVisit());
 
@@ -155,6 +158,7 @@ export class App {
   private readonly sorted = computed(() => {
     const words = this.query().trim().toLowerCase().split(/\s+/).filter(Boolean);
     const fav = this.favOnly();
+    this.tick();
     const searching = !fav && words.length > 0;
     const { point, mine } = fav ? { point: this.pos(), mine: true } : this.origin();
     if (!this.data() || (!point && !searching && !fav)) return null;
@@ -173,7 +177,9 @@ export class App {
           key: `${h[0]}|${h[3]}`,
           icon: searching || fav ? iconOf(h[0], h[5]) : this.dept(),
           subjects: D.map((_, i) => i).filter((i) => h[5] & (1 << i)),
-          week: h[9],
+          week: h[9] || undefined,
+          hol: h[11],
+          open: today(h[9] || undefined, 'ko', h[11]).open,
           lunch: h[10],
           specialist: !searching && !fav && (h[6] & bit) !== 0,
           d,
@@ -190,12 +196,20 @@ export class App {
     return all !== null && !this.browsing() && (!all.length || all[0].d > 30000);
   });
 
-  readonly shown = computed(() => {
+  private readonly listed = computed(() => {
     const all = this.sorted();
     if (!all || this.far()) return [];
     if (this.browsing()) return all.slice(0, 50);
     const near = all.filter((h) => h.d <= 1000).slice(0, 50);
     return near.length ? near : all.slice(0, 1);
+  });
+
+// 거리를 알 수 있을 때는 진료중인 가장 가까운 곳을 맨 위로 올린다
+  readonly shown = computed(() => {
+    const list = this.listed();
+    if (this.favOnly()) return list;
+    const i = list.findIndex((h) => h.open && h.m !== null);
+    return i > 0 ? [list[i], ...list.slice(0, i), ...list.slice(i + 1)] : list;
   });
 
   readonly status = computed(() => {
@@ -206,7 +220,7 @@ export class App {
     if (!this.shown().length) return this.favOnly() ? this.x().nofav : t.empty;
     if (this.favOnly()) return '';
     if (this.browsing()) return this.origin().mine ? '' : t.center;
-    return this.shown()[0].d > 1000 ? t.none : '';
+    return this.listed()[0].d > 1000 ? t.none : '';
   });
 
   constructor() {

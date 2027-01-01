@@ -30,21 +30,23 @@
 <main #list>
   @if (status()) { <div id="status">{{ status() }}</div> }
   @for (h of shown(); track h.key) {
-    <article class="card" [class.first]="$first && h.m !== null && !favOnly()" [attr.data-near]="t().near">
+    <article class="card" [class.first]="$first && h.m !== null && !favOnly()" [attr.data-near]="h.open ? x().now + ' · ' + t().near : t().near">
       <div class="head">
         <span class="badge" aria-hidden="true"><span class="ic i-{{ h.icon }}"></span></span>
         <div class="name">{{ h.name }}{{ h.specialist ? ' · ' + t().sp : '' }}</div>
+        @if (h.open) { <span class="openbadge">{{ x().now }}</span> }
         @if (h.m !== null) { <div class="dist">{{ format(h.m) }}</div> }
         <button type="button" class="star" [class.on]="favs().includes(h.key)" [attr.aria-pressed]="favs().includes(h.key)" [attr.aria-label]="x().fav" (click)="toggleFav(h.key)">★</button>
       </div>
       <div class="addr">{{ h.addr }}</div>
       <div class="meta">
-      @if (today(h.week, lang()); as now) {
-        @if (h.week) {
+      @if (today(h.week, lang(), h.hol); as now) {
+        @if (h.week || h.hol) {
           <details class="hours">
             <summary [class.open]="now.open">🕒 {{ now.text }} ▾</summary>
             <div class="week">
-              @for (d of hr().days; track $index) { <span>{{ d }} {{ range(h.week[$index]) }}</span> }
+              @if (h.week; as w) { @for (d of hr().days; track $index) { <span>{{ d }} {{ range(w[$index]) }}</span> } }
+              @if (h.hol; as v) { <span>{{ hr().pub }} {{ range(v) }}</span> }
             </div>
             @if (h.lunch) { <div>{{ hr().lunch }}: {{ h.lunch }}</div> }
             <div>{{ hr().note }}</div>

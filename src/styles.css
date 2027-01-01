@@ -174,3 +174,6 @@ header input::placeholder{font-size:14px}
 .say .write::placeholder{color:var(--sub);font-size:18px;font-weight:500}
 .say:focus-within{box-shadow:0 0 0 3px rgba(37,99,235,.25)}
 .note button{height:auto;line-height:1.35}
+.openbadge{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#0f7a52;background:#e3f6ec;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.openbadge::before{content:"";width:6px;height:6px;border-radius:50%;background:#16a36a}
+.head{gap:6px}
