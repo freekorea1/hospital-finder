@@ -10,10 +10,10 @@
     </select>
   </div>
   <div class="bar">
-    <button type="button" class="region" aria-haspopup="dialog" (click)="picking.set(true); favOnly.set(false)">
+    <button type="button" class="region" [class.on]="!favOnly() && !query().trim() || !!sido()" aria-haspopup="dialog" (click)="picking.set(true); favOnly.set(false)">
       <span class="ic i-pin" aria-hidden="true"></span><span>{{ regionLabel() }}</span>
     </button>
-    <button type="button" class="locate" [attr.aria-label]="x().refresh" [title]="x().refresh" (click)="refresh(); list.scrollTop = 0">◎</button>
+    <button type="button" class="locate" [class.on]="!sido() && !!pos() && !favOnly() && !query().trim()" [attr.aria-label]="x().refresh" [title]="x().refresh" (click)="refresh(); list.scrollTop = 0">◎</button>
     <input type="search" enterkeyhint="search" [placeholder]="t().search" [attr.aria-label]="t().search"
       [value]="query()" (input)="query.set($any($event.target).value); favOnly.set(false)" />
     @if (query()) { <button type="button" [attr.aria-label]="t().clear" (click)="query.set('')">✕</button> }
@@ -84,7 +84,7 @@
   <div class="backdrop" (click)="picking.set(false)">
     <div class="sheet" role="dialog" aria-modal="true" [attr.aria-label]="t().region" (click)="$event.stopPropagation()">
       <div class="bar">
-        <button type="button" (click)="setSido(''); picking.set(false)"><span class="ic i-pin" aria-hidden="true"></span>{{ t().here }}</button>
+        <button type="button" class="here" [class.on]="!sido()" [attr.aria-pressed]="!sido()" (click)="setSido(''); picking.set(false)"><span class="ic i-pin" aria-hidden="true"></span>{{ t().here }}@if (!sido()) { ✓ }</button>
         <button type="button" (click)="picking.set(false)">{{ t().close }}</button>
       </div>
       <div class="cols">

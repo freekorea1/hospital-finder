@@ -177,3 +177,21 @@ header input::placeholder{font-size:14px}
 .openbadge{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;color:#0f7a52;background:#e3f6ec;padding:2px 7px;border-radius:20px;white-space:nowrap}
 .openbadge::before{content:"";width:6px;height:6px;border-radius:50%;background:#16a36a}
 .head{gap:6px}
+/* 선택 상태 강조 */
+header .region.on,header .locate.on,.sheet .here.on{background:var(--ac);color:var(--on);box-shadow:0 4px 10px -4px rgba(37,99,235,.6)}
+header .region.on .ic{color:var(--on)}
+.col button.on::after{content:"✓";margin-left:auto;font-weight:800}
+.col button{gap:8px}
+/* 병원 카드 */
+:root{--list:#e8edf5}
+@media(prefers-color-scheme:dark){:root{--list:#0b0d10}}
+main{background:var(--list);padding:2px 12px 14px}
+.card,.card.first{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:12px;padding:0 12px 10px;box-shadow:0 2px 3px rgba(16,24,40,.06),0 10px 20px -10px rgba(16,24,40,.28)}
+.card.first{margin-top:18px;border:2px solid var(--ac)}
+.head{margin:0 -12px 6px;padding:10px 12px;background:var(--soft);border-radius:19px 19px 0 0}
+.card.first .head{background:color-mix(in srgb,var(--ac) 12%,var(--card));border-radius:18px 18px 0 0;padding-top:13px}
+.head .badge,.head .dist{background:var(--card)}
+.acts{margin:10px 0 0;border:0;gap:6px}
+.acts .btn,.acts .call{height:40px;min-height:40px;border-radius:12px;background:var(--soft)}
+.acts .btn+.btn{border:0}
+.acts .call{background:var(--ac);color:var(--on)}
