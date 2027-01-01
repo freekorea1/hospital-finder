@@ -27,13 +27,13 @@ export function today(week: (number[] | number)[] | undefined, lang: Lang, hol?:
   const t = H[lang];
   const now = koreaNow();
   if (now.holiday) {
-    if (!hol) return { text: t.holiday, open: false };
+    if (!hol) return { text: t.holiday, open: false, red: true };
     const open = now.time >= hol[0] && now.time < hol[1];
-    return { text: `${t.pub} · ${open ? t.open : t.closed} · ${range(hol)}`, open };
+    return { text: `${t.pub} · ${open ? t.open : t.closed} · ${range(hol)}`, open, red: !open };
   }
   if (!week) return { text: t.none, open: false };
   const v = week[now.day];
-  if (v === -1) return { text: t.off, open: false };
+  if (v === -1) return { text: t.off, open: false, red: true };
   if (!Array.isArray(v)) return { text: t.none, open: false };
   const open = now.time >= v[0] && now.time < v[1];
   return { text: `${open ? t.open : t.closed} · ${range(v)}`, open };

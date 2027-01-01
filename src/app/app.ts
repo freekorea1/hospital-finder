@@ -61,6 +61,12 @@ export class App {
   }
 
   readonly cats = CATS;
+  // 휴대폰이 알려주는 위치 오차(m)
+  readonly accuracy = signal<number | null>(null);
+  readonly accuracyText = computed(() => {
+    const a = this.accuracy();
+    return a === null ? '' : a < 1000 ? `${Math.round(a)} m` : `${(a / 1000).toFixed(1)} km`;
+  });
   readonly route = signal<{ name: string; lat: number; lng: number } | null>(null);
   readonly apps = computed(() => {
     const h = this.route();
@@ -107,7 +113,7 @@ export class App {
     this.favOnly.set(false);
     navigator.geolocation?.getCurrentPosition(
       (p) => {
-        this.pos.set([p.coords.latitude, p.coords.longitude]);
+        { this.pos.set([p.coords.latitude, p.coords.longitude]); this.accuracy.set(p.coords.accuracy); };
         this.denied.set(false);
         this.notify(this.x().located);
       },
@@ -320,7 +326,7 @@ export class App {
   private locate() {
     if (!navigator.geolocation) return this.denied.set(true);
     navigator.geolocation.getCurrentPosition(
-      (p) => this.pos.set([p.coords.latitude, p.coords.longitude]),
+      (p) => { this.pos.set([p.coords.latitude, p.coords.longitude]); this.accuracy.set(p.coords.accuracy); },
       () => this.denied.set(true),
       { enableHighAccuracy: true, timeout: 10000 },
     );

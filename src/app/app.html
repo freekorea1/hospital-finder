@@ -27,6 +27,11 @@
   </div>
   <div id="hint" [class.off]="!!query().trim() || favOnly()"><b>{{ depts[dept()][li()] }}</b> {{ depts[dept()][4 + li()] }}</div>
 </header>
+@if (accuracy() !== null && !favOnly() && shown()[0] && shown()[0].m !== null) {
+  <div class="acc" [class.warn]="accuracy()! > 100" role="status">
+    {{ accuracy()! > 100 ? '⚠' : '📍' }} {{ x().acc }} {{ accuracyText() }} · {{ accuracy()! > 100 ? x().retry : x().straight }}
+  </div>
+}
 <main #list>
   @if (status()) { <div id="status">{{ status() }}</div> }
   @for (h of shown(); track h.key) {
@@ -43,16 +48,16 @@
       @if (today(h.week, lang(), h.hol); as now) {
         @if (h.week || h.hol) {
           <details class="hours">
-            <summary [class.open]="now.open">🕒 {{ now.text }} ▾</summary>
+            <summary [class.open]="now.open" [class.red]="now.red">🕒 {{ now.text }} ▾</summary>
             <div class="week">
-              @if (h.week; as w) { @for (d of hr().days; track $index) { <span>{{ d }} {{ range(w[$index]) }}</span> } }
-              @if (h.hol; as v) { <span>{{ hr().pub }} {{ range(v) }}</span> }
+              @if (h.week; as w) { @for (d of hr().days; track $index) { <span [class.red]="w[$index] === -1">{{ d }} {{ range(w[$index]) }}</span> } }
+              @if (h.hol; as v) { <span class="red">{{ hr().pub }} {{ range(v) }}</span> }
             </div>
             @if (h.lunch) { <div>{{ hr().lunch }}: {{ h.lunch }}</div> }
             <div>{{ hr().note }}</div>
           </details>
         } @else {
-          <div class="hours">🕒 {{ now.text }}</div>
+          <div class="hours" [class.red]="now.red">🕒 {{ now.text }}</div>
         }
       }
       <div class="subjects">
