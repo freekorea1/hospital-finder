@@ -63,7 +63,7 @@
       </div>
       <div class="acts">
         @if (h.tel) { <a class="btn call" [href]="telHref(h.tel)" [attr.aria-label]="t().call + ' ' + h.tel"><span class="ic i-call" aria-hidden="true"></span>{{ h.tel }}</a> }
-        <a class="btn" target="_blank" rel="noopener" [href]="mapHref(h)"><span class="ic i-map" aria-hidden="true"></span>{{ t().map }}</a>
+        <button type="button" class="btn" aria-haspopup="dialog" (click)="route.set(h)"><span class="ic i-map" aria-hidden="true"></span>{{ t().map }}</button>
         <button type="button" class="btn" (click)="share(h)"><span class="ic i-share" aria-hidden="true"></span>{{ x().share }}</button>
       </div>
     </article>
@@ -153,6 +153,18 @@
     <div class="row">
       <button type="button" class="done" [disabled]="!chosen().length && since() < 0 && level() < 0 && !custom()" (click)="resetCard()">↺ {{ x().reset }}</button>
       <button type="button" class="done" (click)="card.set(false)">{{ x().close }}</button>
+    </div>
+  </div>
+}
+@if (route(); as r) {
+  <div class="backdrop" (click)="route.set(null)">
+    <div class="routes" role="dialog" aria-modal="true" [attr.aria-label]="x().routeTitle" (click)="$event.stopPropagation()">
+      <b>{{ x().routeTitle }}</b>
+      <div class="sub">{{ r.name }}</div>
+      @for (a of apps(); track a.label) {
+        <a [href]="a.href" [attr.target]="a.href.startsWith('https') ? '_blank' : null" rel="noopener" (click)="route.set(null)">{{ a.label }}</a>
+      }
+      <button type="button" (click)="route.set(null)">{{ t().close }}</button>
     </div>
   </div>
 }

@@ -61,6 +61,29 @@ export class App {
   }
 
   readonly cats = CATS;
+  readonly route = signal<{ name: string; lat: number; lng: number } | null>(null);
+  readonly apps = computed(() => {
+    const h = this.route();
+    if (!h) return [];
+    const x = this.x();
+    const name = encodeURIComponent(h.name.replace(/,/g, ' '));
+    const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    const android = /Android/.test(navigator.userAgent);
+    const page = encodeURIComponent(location.origin + location.pathname);
+    const nmap = `route/public?dlat=${h.lat}&dlng=${h.lng}&dname=${name}&appname=${page}`;
+    const naver = android
+      ? `intent://${nmap}#Intent;scheme=nmap;action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;package=com.nhn.android.nmap;end`
+      : ios ? `nmap://${nmap}` : `https://map.naver.com/p/search/${name}`;
+    const list = [
+      { label: x.kakao, href: `https://map.kakao.com/link/to/${name},${h.lat},${h.lng}` },
+      { label: x.naver, href: naver },
+      { label: x.google, href: `https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}` },
+    ];
+    // 휴대폰의 지도 앱: Android는 설치된 앱 중에서 선택, iPhone은 Apple 지도
+    if (android) list.push({ label: x.device, href: `geo:${h.lat},${h.lng}?q=${h.lat},${h.lng}(${name})` });
+    if (ios) list.push({ label: x.apple, href: `https://maps.apple.com/?daddr=${h.lat},${h.lng}` });
+    return list;
+  });
   // 1분마다 진료중 여부를 다시 계산한다
   private readonly tick = signal(0);
   private readonly timer = setInterval(() => this.tick.update((n) => n + 1), 60000);
