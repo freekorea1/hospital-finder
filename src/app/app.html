@@ -90,7 +90,7 @@
 <nav>
   <button type="button" [class.on]="!favOnly()" (click)="favOnly.set(false); list.scrollTop = 0"><span class="ic i-pin" aria-hidden="true"></span>{{ t().title }}</button>
   <button type="button" [class.on]="favOnly()" (click)="favOnly.set(true); list.scrollTop = 0"><span class="sym" aria-hidden="true">★</span>{{ x().fav }} {{ favs().length }}</button>
-  <button type="button" (click)="card.set(true)"><span class="sym" aria-hidden="true">💬</span>{{ x().card }}</button>
+  <button type="button" (click)="card.set(true)"><span class="sym" aria-hidden="true">✚</span>{{ x().card }}</button>
 </nav>
 @if (picking()) {
   <div class="backdrop" (click)="picking.set(false)">
