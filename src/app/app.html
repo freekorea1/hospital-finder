@@ -27,9 +27,10 @@
   </div>
   <div id="hint" [class.off]="!!query().trim() || favOnly()"><b>{{ depts[dept()][li()] }}</b> {{ depts[dept()][4 + li()] }}</div>
 </header>
-@if (accuracy() !== null && !favOnly() && shown()[0] && shown()[0].m !== null) {
+@if (accuracy() !== null && !favOnly() && ((rough() && !sido()) || (shown()[0] && shown()[0].m !== null))) {
   <div class="acc" [class.warn]="accuracy()! > 100" role="status">
-    {{ accuracy()! > 100 ? '⚠' : '📍' }} {{ x().acc }} {{ accuracyText() }} · {{ accuracy()! > 100 ? x().retry : x().straight }}
+    <span>{{ accuracy()! > 100 ? '⚠' : '📍' }} {{ x().acc }} {{ accuracyText() }} · {{ rough() ? x().pcNote : accuracy()! > 100 ? x().retry : x().straight }}</span>
+    @if (rough()) { <button type="button" (click)="picking.set(true)">{{ t().region }}</button> }
   </div>
 }
 <main #list>
@@ -38,7 +39,7 @@
     <button type="button" class="all" (click)="everywhere.set(true)">{{ x().searchAll }}</button>
   }
   @for (h of shown(); track h.key) {
-    <article class="card" [class.first]="$first && h.m !== null && !favOnly()" [attr.data-near]="h.open ? x().now + ' · ' + t().near : t().near">
+    <article class="card" [class.first]="$first && h.m !== null && !favOnly() && !(rough() && !sido())" [attr.data-near]="h.open ? x().now + ' · ' + t().near : t().near">
       <div class="head">
         <span class="badge" aria-hidden="true"><span class="ic i-{{ h.icon }}"></span></span>
         <div class="name">{{ h.name }}{{ h.specialist ? ' · ' + t().sp : '' }}</div>
@@ -51,10 +52,10 @@
       @if (today(h.week, lang(), h.hol); as now) {
         @if (h.week || h.hol) {
           <details class="hours">
-            <summary><span class="st {{ now.kind }}">{{ now.label }}</span><span>{{ now.time }}</span><span aria-hidden="true">▾</span></summary>
+            <summary><span class="st {{ now.kind }}">{{ now.label }}</span><span>{{ now.time }}</span><span class="chev" aria-hidden="true"></span></summary>
             <div class="week">
               @for (d of hr().days; track $index) {
-                <div [class.red]="h.week?.[$index] === -1">
+                <div [class.red]="h.week?.[$index] === -1" [class.today]="$index === weekday()" [attr.aria-current]="$index === weekday() ? 'date' : null">
                   <b>{{ d }}</b>
                   @if (span(h.week?.[$index]); as v) { <span>{{ v[0] }}</span><span>{{ v[1] }}</span> }
                   @else { <span>{{ h.week?.[$index] === -1 ? hr().off : '-' }}</span> }

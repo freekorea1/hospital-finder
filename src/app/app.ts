@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal, untracked } from '@angular/core';
 import { D, Hospital, Lang, SIDO, T } from './data';
 import { CATS, LEVEL, SINCE, SYMPTOMS, X } from './extra';
-import { H, clock, range, today } from './hours';
+import { H, clock, koreaNow, range, today } from './hours';
 import { SGG } from './districts';
 
 function distance(a: number, b: number, c: number, d: number) {
@@ -71,6 +71,8 @@ export class App {
   readonly cats = CATS;
   // 휴대폰이 알려주는 위치 오차(m)
   readonly accuracy = signal<number | null>(null);
+  // 오차가 1km를 넘으면 거리 표시를 믿기 어렵다
+  readonly rough = computed(() => (this.accuracy() ?? 0) > 1000);
   readonly accuracyText = computed(() => {
     const a = this.accuracy();
     return a === null ? '' : a < 1000 ? `${Math.round(a)} m` : `${(a / 1000).toFixed(1)} km`;
@@ -110,6 +112,9 @@ export class App {
   }
   readonly hr = computed(() => H[this.lang()]);
   readonly range = range;
+  // 한국 기준 오늘 요일 (월=0)
+  readonly weekday = computed(() => (this.tick(), koreaNow().day));
+
   // 시간표 칸: 시작과 끝을 두 줄로
   span(v: number[] | number | undefined) {
     return Array.isArray(v) ? v.map(clock) : null;

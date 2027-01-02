@@ -222,3 +222,11 @@ main .all{display:flex;width:100%;margin-top:10px;background:var(--card);color:v
 .week>div.red,.week>div.red b{background:#fdecec;color:#d92d20}
 .week>div.red b{background:none}
 .meta details.hours[open] summary{margin-bottom:0}
+.chev{width:7px;height:7px;margin-left:2px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg)}
+.hours[open] .chev{transform:translateY(2px) rotate(225deg);border-color:var(--ac)}
+.week>div.today{background:var(--ac);color:var(--on);font-weight:700}
+.week>div.today b{color:var(--on)}
+.week>div.today.red{background:#d92d20;color:#fff}
+.week>div.today.red b{color:#fff}
+.acc{display:flex;align-items:center;justify-content:center;gap:8px}
+.acc button{flex:none;min-height:30px;height:30px;padding:0 10px;font-size:12px;background:#9a5b00;color:#fff}
