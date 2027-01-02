@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "start": "ng serve",
-    "build": "ng build"
+    "build": "ng build",
+    "prebuild": "node tools/split_data.mjs",
+    "prestart": "node tools/split_data.mjs"
   },
   "dependencies": {
     "@angular/common": "22.3.3",

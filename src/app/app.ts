@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, effect, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, signal, untracked } from '@angular/core';
 import { D, Hospital, Lang, SIDO, T } from './data';
 import { CATS, LEVEL, SINCE, SYMPTOMS, X } from './extra';
 import { H, range, today } from './hours';
@@ -23,6 +23,12 @@ function loadFavs(): string[] {
 
 function firstVisit() {
   try { return !localStorage.getItem('noteSeen'); } catch { return true; }
+}
+
+type Region = { name: string; file: string; cells: string[]; sggs: string[] };
+
+function loadRows(): Record<string, Hospital> {
+  try { return JSON.parse(localStorage.getItem('favRows') ?? '{}'); } catch { return {}; }
 }
 
 function initialLang(): Lang {
@@ -57,6 +63,8 @@ export class App {
 
   toggleFav(key: string) {
     this.favs.update((f) => (f.includes(key) ? f.filter((k) => k !== key) : [...f, key]));
+    const row = this.favRows()[key] ?? this.data()?.items.find((h) => `${h[0]}|${h[3]}` === key);
+    this.keepRows(row ? [row] : []);
     try { localStorage.setItem('favs', JSON.stringify(this.favs())); } catch {}
   }
 
@@ -150,19 +158,52 @@ export class App {
   readonly pos = signal<[number, number] | null>(null);
   readonly denied = signal(false);
   readonly failed = signal(false);
-  readonly data = signal<{ updated: string; items: Hospital[] } | null>(null);
+  private readonly index = signal<{ updated: string; sidos: Region[] } | null>(null);
+  private readonly loaded = signal<Record<string, Hospital[]>>({});
+  private readonly requested = new Set<string>();
+  readonly everywhere = signal(false);
+  private readonly favRows = signal<Record<string, Hospital>>(loadRows());
+
+  // 받은 지역들을 합친 목록
+  readonly data = computed(() => {
+    const index = this.index();
+    return index && { updated: index.updated, items: Object.values(this.loaded()).flat() };
+  });
+
+  // 지금 화면에 필요한 지역
+  private readonly needed = computed(() => {
+    const all = this.index()?.sidos ?? [];
+    const pos = this.pos();
+    const searching = !!this.query().trim();
+    const missingFav = this.favOnly() && this.favs().some((k) => !this.favRows()[k]);
+    if (missingFav || (searching && !this.sido() && (this.everywhere() || !pos))) return all;
+    if (this.sido()) return all.filter((r) => r.name === this.sido());
+    if (!pos) return [];
+    const y = Math.floor(pos[0] / 0.03), x = Math.floor(pos[1] / 0.03);
+    // 내 격자에서 n칸 안에 병원이 있는 지역
+    const within = (n: number) => all.filter((r) => r.cells.some((c) => {
+      const [a, b] = c.split(',').map(Number);
+      return Math.abs(a - y) <= n && Math.abs(b - x) <= n;
+    }));
+    const near = within(1);
+    return near.length ? near : within(10);
+  });
+
+  private readonly ready = computed(() => this.needed().every((r) => this.loaded()[r.name]));
+
+  readonly canSearchAll = computed(() => !!this.query().trim() && !this.sido() && !this.favOnly() && !!this.pos() && !this.everywhere());
 
   readonly t = computed(() => T[this.lang()]);
   readonly li = computed(() => ({ ko: 0, en: 1, ja: 2, zh: 3 })[this.lang()]);
 
   readonly sidos = computed(() => {
-    const names = new Set(this.data()?.items.map((h) => h[7]));
+    const names = new Set(this.index()?.sidos.map((r) => r.name));
     return Object.keys(SIDO).filter((n) => names.has(n));
   });
 
   readonly sggs = computed(() => {
-    const names = this.data()?.items.filter((h) => h[7] === this.sido()).map((h) => h[8]);
-    return [...new Set(names)].sort((a, b) => a.localeCompare(b, 'ko'));
+    const names = this.index()?.sidos.find((r) => r.name === this.sido())?.sggs ?? [];
+    return [...names].sort((a, b) => a.localeCompare(b, 'ko'));
   });
 
   private readonly area = computed(() => {
@@ -190,10 +231,10 @@ export class App {
     this.tick();
     const searching = !fav && words.length > 0;
     const { point, mine } = fav ? { point: this.pos(), mine: true } : this.origin();
-    if (!this.data() || (!point && !searching && !fav)) return null;
+    if (!this.data() || (!fav && !this.ready()) || (!point && !searching && !fav)) return null;
     const bit = 1 << this.dept();
     const saved = new Set(this.favs());
-    return (fav ? this.data()!.items : this.area())
+    return (fav ? Object.values(this.favRows()) : this.area())
       .filter((h) => fav
         ? saved.has(`${h[0]}|${h[3]}`)
         : searching
@@ -258,6 +299,10 @@ export class App {
       document.title = this.t().title;
     });
     this.load();
+    effect(() => {
+      const needed = this.needed();
+      untracked(() => needed.forEach((r) => this.loadRegion(r)));
+    });
     this.locate();
   }
 
@@ -315,12 +360,39 @@ export class App {
 
   private async load() {
     try {
-      const res = await fetch('data/hospitals.json');
+      const res = await fetch('data/regions/index.json');
       if (!res.ok) throw new Error(String(res.status));
-      this.data.set(await res.json());
+      this.index.set(await res.json());
     } catch {
       this.failed.set(true);
     }
+  }
+
+  private async loadRegion(region: Region) {
+    if (this.requested.has(region.name)) return;
+    this.requested.add(region.name);
+    try {
+      const res = await fetch(`data/regions/${region.file}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const rows: Hospital[] = await res.json();
+      this.loaded.update((all) => ({ ...all, [region.name]: rows }));
+      this.failed.set(false);
+      // 저장해 둔 즐겨찾기를 새 데이터로 갱신
+      const saved = new Set(this.favs());
+      this.keepRows(rows.filter((h) => saved.has(`${h[0]}|${h[3]}`)));
+    } catch {
+      this.requested.delete(region.name);
+      this.failed.set(true);
+    }
+  }
+
+  // 즐겨찾기한 병원 정보는 휴대폰에 저장해 다른 지역에서도 보이게 한다
+  private keepRows(rows: Hospital[]) {
+    const all = { ...this.favRows() };
+    for (const h of rows) all[`${h[0]}|${h[3]}`] = h;
+    const kept = Object.fromEntries(Object.entries(all).filter(([k]) => this.favs().includes(k)));
+    this.favRows.set(kept);
+    try { localStorage.setItem('favRows', JSON.stringify(kept)); } catch {}
   }
 
   private locate() {

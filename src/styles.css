@@ -209,3 +209,4 @@ main{background:var(--list);padding:2px 12px 14px}
 @media(prefers-color-scheme:dark){.acc{color:#7fe0b4;background:#10281f}.acc.warn{color:#ffd48a;background:#33270d}}
 .hours.red,.hours summary.red,.week .red{color:#d92d20;font-weight:700}
 .hours summary.open{color:#12805c}
+main .all{display:flex;width:100%;margin-top:10px;background:var(--card);color:var(--ac);border:1px solid var(--ac)}

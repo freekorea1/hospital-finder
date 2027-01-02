@@ -34,6 +34,9 @@
 }
 <main #list>
   @if (status()) { <div id="status">{{ status() }}</div> }
+  @if (canSearchAll()) {
+    <button type="button" class="all" (click)="everywhere.set(true)">{{ x().searchAll }}</button>
+  }
   @for (h of shown(); track h.key) {
     <article class="card" [class.first]="$first && h.m !== null && !favOnly()" [attr.data-near]="h.open ? x().now + ' · ' + t().near : t().near">
       <div class="head">
