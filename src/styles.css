@@ -335,3 +335,6 @@ button:active,.btn:active{transform:scale(.97)}
 .reset{margin:8px auto;flex:none}
 header .bar button,header .bar .lang,header .bar .region,header .bar .locate{border-radius:999px}
 header .bar .lang,header .bar .sos{height:36px;min-height:36px}
+/* 증상 카드 배경도 병원 찾기와 같게 */
+.talkview{background:var(--list)}
+.talkbar{background:var(--grad)}
