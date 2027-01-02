@@ -1,6 +1,6 @@
 @import url('https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css');
-:root{color-scheme:light dark;--bg:#f6f7f9;--card:#fff;--fg:#17191c;--sub:#6b7280;--ac:#2563eb;--on:#fff;--line:#e8eaee;--soft:#f0f2f5}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1012;--card:#191b1f;--fg:#eceef1;--sub:#9aa1ac;--ac:#6ea0ff;--on:#0b1220;--line:#2a2d33;--soft:#23262b}}
+:root{color-scheme:light;--bg:#f6f7f9;--card:#fff;--fg:#17191c;--sub:#6b7280;--ac:#2563eb;--on:#fff;--line:#e8eaee;--soft:#f0f2f5}
+
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;margin:0;overflow:hidden}
 body{background:var(--bg);color:var(--fg);font:15px/1.4 'Pretendard Variable',Pretendard,system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere;-webkit-text-size-adjust:100%}
@@ -184,7 +184,7 @@ header .region.on .ic{color:var(--on)}
 .col button{gap:8px}
 /* 병원 카드 */
 :root{--list:#e8edf5}
-@media(prefers-color-scheme:dark){:root{--list:#0b0d10}}
+
 main{background:var(--list);padding:2px 12px 14px}
 .card,.card.first{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-top:12px;padding:0 12px 10px;box-shadow:0 2px 3px rgba(16,24,40,.06),0 10px 20px -10px rgba(16,24,40,.28)}
 .card.first{margin-top:18px;border:2px solid var(--ac)}
@@ -206,7 +206,7 @@ main{background:var(--list);padding:2px 12px 14px}
 .routes button{background:none;color:var(--sub)}
 .acc{flex:none;text-align:center;font-size:12px;font-weight:700;padding:5px 10px;color:#0f7a52;background:#e3f6ec}
 .acc.warn{color:#9a5b00;background:#fff3d6}
-@media(prefers-color-scheme:dark){.acc{color:#7fe0b4;background:#10281f}.acc.warn{color:#ffd48a;background:#33270d}}
+
 .hours.red,.hours summary.red,.week .red{color:#d92d20;font-weight:700}
 .hours summary.open{color:#12805c}
 main .all{display:flex;width:100%;margin-top:10px;background:var(--card);color:var(--ac);border:1px solid var(--ac)}
@@ -232,7 +232,7 @@ main .all{display:flex;width:100%;margin-top:10px;background:var(--card);color:v
 .acc button{flex:none;min-height:30px;height:30px;padding:0 10px;font-size:12px;background:#9a5b00;color:#fff}
 /* 색감: 네이비 + 중성 회색 */
 :root{--bg:#f5f5f7;--list:#f1f1f4;--card:#fff;--fg:#1c1d22;--sub:#6e7079;--ac:#2d3a8c;--on:#fff;--line:#e7e7ec;--soft:#f3f3f7}
-@media(prefers-color-scheme:dark){:root{--bg:#101014;--list:#101014;--card:#1a1b20;--fg:#ececf1;--sub:#9b9da8;--ac:#a5b0ff;--on:#12153a;--line:#2b2c34;--soft:#24252c}}
+
 header .region.on,header .locate.on,.sheet .here.on{box-shadow:none}
 .card,.card.first{box-shadow:0 1px 2px rgba(20,20,40,.04),0 8px 24px -16px rgba(20,20,40,.22)}
 .card.first{border:1.5px solid var(--ac)}
@@ -247,10 +247,10 @@ header .region.on,header .locate.on,.sheet .here.on{box-shadow:none}
 .acc.warn{color:#8a5a10;background:#fbf4e4}
 #hint{background:transparent}
 .star.on{color:#d99a2b}
-@media(prefers-color-scheme:dark){.acc{color:var(--sub);background:var(--card)}.acc.warn{color:#f0cc85;background:#2d2514}}
+
 /* 로고 색: 파랑 → 청록 그라데이션 (흰 글자가 읽히도록 조금 진하게) */
 :root{--ac:#1f6fc0;--grad:linear-gradient(135deg,#3b52e0,#0a8a82);--soft:#eff4f8;--bg:#f4f7fa;--list:#eef3f7}
-@media(prefers-color-scheme:dark){:root{--ac:#6cc6d8;--soft:#222831;--bg:#0f1216;--list:#0f1216}}
+
 header .region.on,header .locate.on,.sheet .here.on,#tabs button.on .tile,.card.first::before,.col:last-child button.on,.picks button.on,.week>div.today{background:var(--grad);color:#fff}
 header .region.on .ic{color:#fff}
 .card.first{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box}
@@ -295,7 +295,7 @@ nav button.on .ic::after{background:#1f6fc0}
 .talkview .cats button.on{background:#fff;color:#1f6fc0}
 .pane{background:var(--card);border-radius:20px;padding:0 10px;margin-top:8px}
 .talkview .row .done{background:#fff;color:#1f5fae}
-@media(prefers-color-scheme:dark){.talkbar .lang,.talkview .row .done{background:var(--card);color:var(--fg)}}
+
 /* 국기와 119 아이콘 */
 .flag{flex:none;width:21px;height:14px;border-radius:3px;background-size:cover;box-shadow:0 0 0 1px rgba(0,0,0,.14)}
 .f-ko{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 20'%3E%3Cpath fill='%23fff' d='M0 0h30v20H0z'/%3E%3Cg transform='rotate%2833.7 15 10%29'%3E%3Ccircle cx='15' cy='10' r='5' fill='%230047a0'/%3E%3Cpath fill='%23cd2e3a' d='M10 10a5 5 0 0 1 10 0 2.500 2.500 0 0 1-5 0 2.500 2.500 0 0 0-5 0z'/%3E%3C/g%3E%3Cg transform='translate%286 4%29 rotate%28-56%29' fill='%23111'%3E%3Crect x='-2.5' y='-1.6' width='5' height='.8'/%3E%3Crect x='-2.5' y='-0.40000000000000013' width='5' height='.8'/%3E%3Crect x='-2.5' y='0.7999999999999998' width='5' height='.8'/%3E%3C/g%3E%3Cg transform='translate%2824 4%29 rotate%2856%29' fill='%23111'%3E%3Crect x='-2.5' y='-1.6' width='2.3' height='.8'/%3E%3Crect x='.2' y='-1.6' width='2.3' height='.8'/%3E%3Crect x='-2.5' y='-0.40000000000000013' width='5' height='.8'/%3E%3Crect x='-2.5' y='0.7999999999999998' width='2.3' height='.8'/%3E%3Crect x='.2' y='0.7999999999999998' width='2.3' height='.8'/%3E%3C/g%3E%3Cg transform='translate%286 16%29 rotate%2856%29' fill='%23111'%3E%3Crect x='-2.5' y='-1.6' width='5' height='.8'/%3E%3Crect x='-2.5' y='-0.40000000000000013' width='2.3' height='.8'/%3E%3Crect x='.2' y='-0.40000000000000013' width='2.3' height='.8'/%3E%3Crect x='-2.5' y='0.7999999999999998' width='5' height='.8'/%3E%3C/g%3E%3Cg transform='translate%2824 16%29 rotate%28-56%29' fill='%23111'%3E%3Crect x='-2.5' y='-1.6' width='2.3' height='.8'/%3E%3Crect x='.2' y='-1.6' width='2.3' height='.8'/%3E%3Crect x='-2.5' y='-0.40000000000000013' width='2.3' height='.8'/%3E%3Crect x='.2' y='-0.40000000000000013' width='2.3' height='.8'/%3E%3Crect x='-2.5' y='0.7999999999999998' width='2.3' height='.8'/%3E%3Crect x='.2' y='0.7999999999999998' width='2.3' height='.8'/%3E%3C/g%3E%3C/svg%3E")}
@@ -308,7 +308,7 @@ nav button.on .ic::after{background:#1f6fc0}
 .top-layer{z-index:25}
 .routes .opt{justify-content:flex-start;gap:12px;min-height:48px;background:var(--soft);color:var(--fg);padding:0 16px}
 .routes .opt.on{background:var(--grad);color:#fff}
-@media(prefers-color-scheme:dark){.talkbar .lang{background:var(--card);color:var(--fg)}}
+
 @media(max-width:360px){.bar .lang .lname{display:none}}
 /* 증상 카드: 병원 찾기와 같은 상단·흰 판·하단 */
 .talkview{padding:0;background:var(--grad)}
@@ -322,3 +322,16 @@ nav button.on .ic::after{background:#1f6fc0}
 .talkview .cats button.on{background:var(--grad);color:#fff}
 .pane{margin-bottom:10px}
 .talkview .row{margin:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}
+/* 버튼 다듬기 */
+header .sos,header .lang,header .region,header .locate,header input,.talkbar .sos,.talkbar .lang{border-radius:999px;box-shadow:0 4px 10px -6px rgba(4,30,70,.55)}
+button:active,.btn:active{transform:scale(.97)}
+.talkview nav{flex:none}
+.reset{display:flex;margin:12px auto;min-height:38px;padding:0 20px;border-radius:999px;background:var(--card);color:var(--ac);border:1px solid var(--line)}
+.reset:disabled{opacity:.45}
+.talkview .tsheet{margin-bottom:0}
+.talkview .pane{margin-bottom:0}
+.routes button:not(.opt){border-radius:999px}
+.talkview .tsheet{position:relative;z-index:1}
+.reset{margin:8px auto;flex:none}
+header .bar button,header .bar .lang,header .bar .region,header .bar .locate{border-radius:999px}
+header .bar .lang,header .bar .sos{height:36px;min-height:36px}

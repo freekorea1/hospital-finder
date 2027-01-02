@@ -310,6 +310,9 @@ export class App {
       document.documentElement.lang = this.lang() === 'zh' ? 'zh-CN' : this.lang();
       document.title = this.t().title;
     });
+    // 다른 페이지의 하단 메뉴에서 돌아온 경우
+    if (location.hash === '#card') this.card.set(true);
+    if (location.hash === '#fav') this.favOnly.set(true);
     this.load();
     effect(() => {
       const needed = this.needed();

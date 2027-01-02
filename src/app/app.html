@@ -158,11 +158,13 @@
         }
       </div>
     </div>
+      <button type="button" class="reset" [disabled]="!chosen().length && since() < 0 && level() < 0 && !custom()" (click)="resetCard()">↺ {{ x().reset }}</button>
     </div>
-    <div class="row">
-      <button type="button" class="done" [disabled]="!chosen().length && since() < 0 && level() < 0 && !custom()" (click)="resetCard()">↺ {{ x().reset }}</button>
-      <button type="button" class="done" (click)="card.set(false)">{{ x().close }}</button>
-    </div>
+    <nav>
+      <button type="button" (click)="card.set(false); favOnly.set(false)"><span class="ic i-pin" aria-hidden="true"></span>{{ t().title }}</button>
+      <button type="button" (click)="card.set(false); favOnly.set(true)"><span class="sym" aria-hidden="true">★</span>{{ x().fav }} {{ favs().length }}</button>
+      <button type="button" class="on" aria-current="page"><span class="sym" aria-hidden="true">✚</span>{{ x().card }}</button>
+    </nav>
   </div>
 }
 @if (route(); as r) {
