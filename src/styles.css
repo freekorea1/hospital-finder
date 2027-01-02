@@ -310,3 +310,15 @@ nav button.on .ic::after{background:#1f6fc0}
 .routes .opt.on{background:var(--grad);color:#fff}
 @media(prefers-color-scheme:dark){.talkbar .lang{background:var(--card);color:var(--fg)}}
 @media(max-width:360px){.bar .lang .lname{display:none}}
+/* 증상 카드: 병원 찾기와 같은 상단·흰 판·하단 */
+.talkview{padding:0;background:var(--grad)}
+.talkbar{flex:none;gap:8px;margin:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 30px}
+.talkbar h2{flex:1;min-width:0;display:flex;align-items:center;gap:8px;margin:0;font-size:18px;white-space:nowrap;overflow:hidden}
+.talkbar .sos{height:36px;padding:0 12px;border-radius:12px;background:#fff;color:#c2353f;font-weight:800;font-size:14px}
+.tsheet{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:-18px;padding:14px 12px 0;background:var(--list);border-radius:22px 22px 22px 22px;overflow:hidden}
+.tsheet .say{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box}
+.talkview .guide{color:var(--sub)}
+.talkview .cats button{background:var(--card);color:var(--fg)}
+.talkview .cats button.on{background:var(--grad);color:#fff}
+.pane{margin-bottom:10px}
+.talkview .row{margin:0;padding:10px 12px calc(env(safe-area-inset-bottom) + 10px)}

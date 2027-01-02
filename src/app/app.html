@@ -118,11 +118,13 @@
 @if (card()) {
   <div class="talkview" role="dialog" aria-modal="true" [attr.aria-label]="x().card">
     <div class="talkbar">
-      <b>{{ x().card }}</b>
+      <h2><img src="logo-pin.svg" alt="" width="24" height="29">{{ x().card }}</h2>
+      <a class="sos" href="tel:119"><span class="ic i-sos" aria-hidden="true"></span>119</a>
       <button type="button" class="lang" aria-haspopup="dialog" aria-label="language" (click)="langOpen.set(true)">
       <span class="flag f-{{ lang() }}" aria-hidden="true"></span><span class="lname">{{ langName() }}</span> ▾
     </button>
     </div>
+    <div class="tsheet">
     <div class="say" lang="ko" aria-live="polite">
       @if (since() >= 0) { <div>{{ sinces[since()][0] }}</div> }
       @for (i of chosen(); track i) { <div>{{ symptoms[i][1] }}</div> }
@@ -155,6 +157,7 @@
           <button type="button" [class.on]="level() === $index" (click)="level.set(level() === $index ? -1 : $index)">{{ s[li()] }}</button>
         }
       </div>
+    </div>
     </div>
     <div class="row">
       <button type="button" class="done" [disabled]="!chosen().length && since() < 0 && level() < 0 && !custom()" (click)="resetCard()">↺ {{ x().reset }}</button>
