@@ -285,3 +285,14 @@ nav button .ic{-webkit-mask:none;mask:none;position:relative}
 nav button .ic::after{content:"";position:absolute;inset:6px;background:#fff;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
 nav button.on .ic,nav button.on .sym{background-color:#fff;color:#1f6fc0;border-radius:50%;box-shadow:0 5px 8px -4px rgba(4,30,70,.55)}
 nav button.on .ic::after{background:#1f6fc0}
+/* 증상 카드: 상단·하단과 같은 구성 */
+.talkview{background:var(--grad)}
+.talkbar{color:#fff}
+.talkbar .lang{background:#fff;color:#1c1d22}
+.say{border:0;box-shadow:0 8px 18px -10px rgba(4,30,70,.6)}
+.talkview .guide{color:#fff}
+.talkview .cats button{background:rgba(255,255,255,.18);color:#fff}
+.talkview .cats button.on{background:#fff;color:#1f6fc0}
+.pane{background:var(--card);border-radius:20px;padding:0 10px;margin-top:8px}
+.talkview .row .done{background:#fff;color:#1f5fae}
+@media(prefers-color-scheme:dark){.talkbar .lang,.talkview .row .done{background:var(--card);color:var(--fg)}}
