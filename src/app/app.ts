@@ -69,6 +69,9 @@ export class App {
   }
 
   readonly cats = CATS;
+  readonly langOpen = signal(false);
+  readonly langs = [['ko', '한국어'], ['en', 'English'], ['ja', '日本語'], ['zh', '中文']];
+  readonly langName = computed(() => this.langs.find((l) => l[0] === this.lang())![1]);
   // 휴대폰이 알려주는 위치 오차(m)
   readonly accuracy = signal<number | null>(null);
   // 오차가 1km를 넘으면 거리 표시를 믿기 어렵다
