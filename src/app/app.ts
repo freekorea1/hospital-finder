@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal, untracked } from '@angular/core';
 import { D, Hospital, Lang, SIDO, T } from './data';
 import { CATS, LEVEL, SINCE, SYMPTOMS, X } from './extra';
-import { H, range, today } from './hours';
+import { H, lunchText, range, today } from './hours';
 import { SGG } from './districts';
 
 function distance(a: number, b: number, c: number, d: number) {
@@ -110,6 +110,7 @@ export class App {
   }
   readonly hr = computed(() => H[this.lang()]);
   readonly range = range;
+  readonly lunchText = lunchText;
   readonly today = today;
   readonly levels = LEVEL;
   readonly cat = signal(0);

@@ -51,16 +51,18 @@
       @if (today(h.week, lang(), h.hol); as now) {
         @if (h.week || h.hol) {
           <details class="hours">
-            <summary [class.open]="now.open" [class.red]="now.red">🕒 {{ now.text }} ▾</summary>
+            <summary><span class="st {{ now.kind }}">{{ now.label }}</span><span>{{ now.time }}</span><span aria-hidden="true">▾</span></summary>
             <div class="week">
-              @if (h.week; as w) { @for (d of hr().days; track $index) { <span [class.red]="w[$index] === -1">{{ d }} {{ range(w[$index]) }}</span> } }
-              @if (h.hol; as v) { <span class="red">{{ hr().pub }} {{ range(v) }}</span> }
+              @for (d of hr().days; track $index) {
+                <span [class.red]="h.week?.[$index] === -1">{{ d }}</span><span [class.red]="h.week?.[$index] === -1">{{ range(h.week?.[$index], lang()) }}</span>
+              }
+              <span class="red">{{ hr().pub }}</span><span class="red">{{ range(h.hol, lang()) }}</span>
+              @if (h.lunch) { <span>{{ hr().lunch }}</span><span>{{ lunchText(h.lunch) }}</span> }
             </div>
-            @if (h.lunch) { <div>{{ hr().lunch }}: {{ h.lunch }}</div> }
-            <div>{{ hr().note }}</div>
+            <div class="sub">{{ hr().note }}</div>
           </details>
         } @else {
-          <div class="hours" [class.red]="now.red">🕒 {{ now.text }}</div>
+          <div class="hours row1"><span class="st {{ now.kind }}">{{ now.label }}</span><span>{{ now.time }}</span></div>
         }
       }
       <div class="subjects">

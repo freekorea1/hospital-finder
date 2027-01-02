@@ -210,3 +210,9 @@ main{background:var(--list);padding:2px 12px 14px}
 .hours.red,.hours summary.red,.week .red{color:#d92d20;font-weight:700}
 .hours summary.open{color:#12805c}
 main .all{display:flex;width:100%;margin-top:10px;background:var(--card);color:var(--ac);border:1px solid var(--ac)}
+/* 진료시간: 상태 배지 + 시간 */
+.hours summary,.hours.row1{display:flex;align-items:center;gap:6px;min-height:24px;line-height:18px;color:var(--sub);font-weight:500;font-variant-numeric:tabular-nums}
+.st{flex:none;min-width:60px;text-align:center;font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px;background:var(--soft);color:var(--sub)}
+.st.open{background:#e3f6ec;color:#0f7a52}
+.st.off{background:#fdecec;color:#d92d20}
+.week{grid-template-columns:auto 1fr;gap:2px 14px}
