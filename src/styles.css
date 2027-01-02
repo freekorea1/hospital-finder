@@ -216,3 +216,9 @@ main .all{display:flex;width:100%;margin-top:10px;background:var(--card);color:v
 .st.open{background:#e3f6ec;color:#0f7a52}
 .st.off{background:#fdecec;color:#d92d20}
 .week{grid-template-columns:auto 1fr;gap:2px 14px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:4px 0 6px}
+.week>div{display:flex;flex-direction:column;align-items:center;background:var(--soft);border-radius:8px;padding:3px 0;font-size:11px;line-height:1.45}
+.week>div b{color:var(--fg)}
+.week>div.red,.week>div.red b{background:#fdecec;color:#d92d20}
+.week>div.red b{background:none}
+.meta details.hours[open] summary{margin-bottom:0}

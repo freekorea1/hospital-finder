@@ -54,12 +54,13 @@
             <summary><span class="st {{ now.kind }}">{{ now.label }}</span><span>{{ now.time }}</span><span aria-hidden="true">▾</span></summary>
             <div class="week">
               @for (d of hr().days; track $index) {
-                <span [class.red]="h.week?.[$index] === -1">{{ d }}</span><span [class.red]="h.week?.[$index] === -1">{{ range(h.week?.[$index], lang()) }}</span>
+                <div [class.red]="h.week?.[$index] === -1">
+                  <b>{{ d }}</b>
+                  @if (span(h.week?.[$index]); as v) { <span>{{ v[0] }}</span><span>{{ v[1] }}</span> }
+                  @else { <span>{{ h.week?.[$index] === -1 ? hr().off : '-' }}</span> }
+                </div>
               }
-              <span class="red">{{ hr().pub }}</span><span class="red">{{ range(h.hol, lang()) }}</span>
-              @if (h.lunch) { <span>{{ hr().lunch }}</span><span>{{ lunchText(h.lunch) }}</span> }
             </div>
-            <div class="sub">{{ hr().note }}</div>
           </details>
         } @else {
           <div class="hours row1"><span class="st {{ now.kind }}">{{ now.label }}</span><span>{{ now.time }}</span></div>

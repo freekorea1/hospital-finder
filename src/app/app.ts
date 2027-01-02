@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, effect, signal, untracked } from '@angular/core';
 import { D, Hospital, Lang, SIDO, T } from './data';
 import { CATS, LEVEL, SINCE, SYMPTOMS, X } from './extra';
-import { H, lunchText, range, today } from './hours';
+import { H, clock, range, today } from './hours';
 import { SGG } from './districts';
 
 function distance(a: number, b: number, c: number, d: number) {
@@ -110,7 +110,10 @@ export class App {
   }
   readonly hr = computed(() => H[this.lang()]);
   readonly range = range;
-  readonly lunchText = lunchText;
+  // 시간표 칸: 시작과 끝을 두 줄로
+  span(v: number[] | number | undefined) {
+    return Array.isArray(v) ? v.map(clock) : null;
+  }
   readonly today = today;
   readonly levels = LEVEL;
   readonly cat = signal(0);
