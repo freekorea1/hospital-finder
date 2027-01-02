@@ -230,3 +230,46 @@ main .all{display:flex;width:100%;margin-top:10px;background:var(--card);color:v
 .week>div.today.red b{color:#fff}
 .acc{display:flex;align-items:center;justify-content:center;gap:8px}
 .acc button{flex:none;min-height:30px;height:30px;padding:0 10px;font-size:12px;background:#9a5b00;color:#fff}
+/* 색감: 네이비 + 중성 회색 */
+:root{--bg:#f5f5f7;--list:#f1f1f4;--card:#fff;--fg:#1c1d22;--sub:#6e7079;--ac:#2d3a8c;--on:#fff;--line:#e7e7ec;--soft:#f3f3f7}
+@media(prefers-color-scheme:dark){:root{--bg:#101014;--list:#101014;--card:#1a1b20;--fg:#ececf1;--sub:#9b9da8;--ac:#a5b0ff;--on:#12153a;--line:#2b2c34;--soft:#24252c}}
+header .region.on,header .locate.on,.sheet .here.on{box-shadow:none}
+.card,.card.first{box-shadow:0 1px 2px rgba(20,20,40,.04),0 8px 24px -16px rgba(20,20,40,.22)}
+.card.first{border:1.5px solid var(--ac)}
+.head,.card.first .head{background:transparent;border-bottom:1px solid var(--line)}
+.head .badge,.card.first .head .badge{background:color-mix(in srgb,var(--ac) 9%,var(--card))}
+.head .dist{background:var(--soft)}
+.sos{background:#fbeff0;color:#c2353f}
+.openbadge,.st.open{background:#e8f4ef;color:#1b7a5a}
+.openbadge::before{background:#1b7a5a}
+.hours summary.open{color:#1b7a5a}
+.acc{color:var(--sub);background:var(--card);border-bottom:1px solid var(--line);font-weight:600}
+.acc.warn{color:#8a5a10;background:#fbf4e4}
+#hint{background:transparent}
+.star.on{color:#d99a2b}
+@media(prefers-color-scheme:dark){.acc{color:var(--sub);background:var(--card)}.acc.warn{color:#f0cc85;background:#2d2514}}
+/* 로고 색: 파랑 → 청록 그라데이션 (흰 글자가 읽히도록 조금 진하게) */
+:root{--ac:#1f6fc0;--grad:linear-gradient(135deg,#3b52e0,#0a8a82);--soft:#eff4f8;--bg:#f4f7fa;--list:#eef3f7}
+@media(prefers-color-scheme:dark){:root{--ac:#6cc6d8;--soft:#222831;--bg:#0f1216;--list:#0f1216}}
+header .region.on,header .locate.on,.sheet .here.on,#tabs button.on .tile,.card.first::before,.col:last-child button.on,.picks button.on,.week>div.today{background:var(--grad);color:#fff}
+header .region.on .ic{color:#fff}
+.card.first{border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box}
+.badge,.head .badge,.card.first .head .badge{background:var(--grad);color:#fff}
+.acts .call{color:var(--ac)}
+/* 로고 구성: 그라데이션 배경 위에 둥근 흰 형태 */
+header{background:var(--grad);border:0;color:#fff;padding-bottom:22px}
+header h1 img{border-radius:9px;box-shadow:0 0 0 1.5px rgba(255,255,255,.7)}
+header .sos,header .lang,header .region,header .locate,header input{background:#fff;color:#1c1d22}
+header input::placeholder{color:#7b808a}
+header .sos{color:#c2353f}
+header .region.on,header .locate.on{background:#fff;color:#1f5fae;box-shadow:none}
+header .region.on .ic{color:#1f5fae}
+#tabs button,#tabs button.on{color:#fff}
+#tabs .tile{background:rgba(255,255,255,.18);color:#fff}
+#tabs button.on .tile{background:#fff;color:#1f6fc0;border-radius:50% 50% 50% 50%;box-shadow:0 5px 8px -4px rgba(4,30,70,.55)}
+#hint,#hint b{color:#fff}
+.acc,main{position:relative;z-index:1}
+header+.acc,header+main{margin-top:-18px;border-radius:22px 22px 0 0;box-shadow:0 -4px 14px -8px rgba(4,30,70,.3)}
+header+.acc{border:0}
+.acc+main{margin-top:0}
+main{background:var(--list);padding-top:4px}
